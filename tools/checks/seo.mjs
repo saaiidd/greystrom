@@ -1,6 +1,6 @@
 // Spec §12 check 5 (static part): unique titles + descriptions, JSON-LD parses and carries the properties Google's
-// rich-result docs require for each type, and no hard-coded domain anywhere in src/ or the build.
-// The sitemap part runs in data-demo.mjs (case site-url), because there is no domain yet.
+// rich-result docs require for each type, and our own domain written only in src/data/site.ts (siteUrl).
+// The sitemap part runs in data-demo.mjs (case site-url).
 // usage: node tools/checks/seo.mjs [distDir]
 import fs from "node:fs";
 import path from "node:path";
@@ -93,14 +93,19 @@ for (const f of pages) {
 for (const [t, ps] of titles) if (ps.length > 1) problems.push(`duplicate title "${t}": ${ps.join(", ")}`);
 for (const [d, ps] of descs) if (ps.length > 1) problems.push(`duplicate description: ${ps.join(", ")}`);
 
-// No hard-coded domain: every absolute URL in src/ and the build must point at a third party we link to on purpose.
-const ALLOWED = /^(https?:\/\/)?(www\.)?(drive\.google\.com|schema\.org|static\.cloudflareinsights\.com|plausible\.io|gsap\.com|www\.w3\.org|w3\.org|example\.invalid)\b/;
+// Our domain is written once, in src/data/site.ts; the build may only use that exact address (no www, no other ending).
+// Every other absolute URL in src/ and the build must point at a third party we link to on purpose.
+const SITE_URL = (fs.readFileSync("src/data/site.ts", "utf8").match(/^\s*siteUrl:\s*"([^"]*)"/m) || [])[1] || "";
+const isOurs = (url) => SITE_URL !== "" && (url === SITE_URL || url.startsWith(SITE_URL + "/"));
+const ALLOWED = /^(https?:\/\/)?(www\.)?(drive\.google\.com|schema\.org|static\.cloudflareinsights\.com|plausible\.io|gsap\.com|www\.w3\.org|w3\.org|example\.invalid|sitemaps\.org|google\.com\/schemas\/sitemap-)\b/;
 const scan = [...walk(path.resolve("src")), ...walk(dist)].filter((f) => /\.(astro|ts|mjs|js|md|html|css|xml|txt|json)$/.test(f));
+const ownDomainOk = (f) => { const r = path.relative(process.cwd(), f).replaceAll("\\", "/"); return !r.startsWith("src/") || r === "src/data/site.ts"; };
 const domainHits = [];
 for (const f of scan) {
   const t = fs.readFileSync(f, "utf8");
-  for (const m of t.matchAll(/https?:\/\/[a-z0-9.-]+\.[a-z]{2,}[^\s"'<>)]*/gi)) if (!ALLOWED.test(m[0])) domainHits.push(`${path.relative(process.cwd(), f)}: ${m[0]}`);
-  if (/greystrom\.(com|net|org|io|gg|dev|co|app|studio|site)\b/i.test(t)) domainHits.push(`${path.relative(process.cwd(), f)}: greystrom domain`);
+  for (const m of t.matchAll(/https?:\/\/[a-z0-9.-]+\.[a-z]{2,}[^\s"'<>)]*/gi)) if (!ALLOWED.test(m[0]) && !(isOurs(m[0]) && ownDomainOk(f))) domainHits.push(`${path.relative(process.cwd(), f)}: ${m[0]}`);
+  const rest = SITE_URL && ownDomainOk(f) ? t.split(SITE_URL).join("") : t;
+  if (/greystrom\.(com|net|org|io|gg|dev|co|app|studio|site)\b/i.test(rest)) domainHits.push(`${path.relative(process.cwd(), f)}: greystrom domain`);
 }
 problems.push(...[...new Set(domainHits)].map((h) => "hard-coded URL: " + h));
 

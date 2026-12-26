@@ -1,7 +1,7 @@
-// Site-wide configuration. siteUrl is the ONLY place the domain lives (spec 8). Leave it empty until the domain is chosen:
-// the build then warns and omits the canonical URL, absolute Open Graph URLs and the sitemap.
+// Site-wide configuration. siteUrl is the ONLY place the domain lives (spec 8). If it is empty,
+// the build warns and omits the canonical URL, absolute Open Graph URLs and the sitemap.
 export const site = {
-  siteUrl: "",
+  siteUrl: "https://greystrom.com",
   brand: "Greystrom",
   formerly: "Ikigai",
   /** GEO: every name the studio has been known by (the release files and handles say "Ikigai Enhanced"). */
