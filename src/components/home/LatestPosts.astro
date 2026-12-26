@@ -1,0 +1,19 @@
+---
+// Home "Latest from the devlog" (spec 6.1 step 6): the 3 newest posts.
+import { getCollection } from "astro:content";
+import { home } from "../../data/pages";
+import PostCard from "../ui/PostCard.astro";
+const posts = (await getCollection("devlog")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
+---
+<section id="devlog" class="latest dither-edge">
+  <div class="sect__wrap">
+    <div class="sect__head">
+      <div class="tag px">{home.devlog.tag}</div>
+      <h2 class="sect__title px" data-decode>{home.devlog.heading}</h2>
+      <a class="text-link px" href="/devlog/">{home.devlog.all} →</a>
+    </div>
+    <ul class="posts__grid" role="list">
+      {posts.map((p) => <li><PostCard post={p} /></li>)}
+    </ul>
+  </div>
+</section>

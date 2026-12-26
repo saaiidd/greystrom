@@ -1,0 +1,18 @@
+---
+// No loading screen (owner, 2026-11-09: "remove the loading when u go to our website"). This keeps only the
+// pre-paint state classes and the short dark dip used when leaving a page; nothing covers the page on arrival.
+---
+<script is:inline>
+  // Runs before first paint.
+  (function () {
+    var d = document.documentElement, seen = false;
+    try { seen = sessionStorage.getItem("homeLoaderSeen") === "1"; } catch (e) {}
+    var reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+    d.classList.add("js", "boot-skip");
+    if (reduce) d.classList.add("reduce");
+    if (seen) d.classList.add("repeat-visit");
+    if (history.scrollRestoration) history.scrollRestoration = "manual";
+    if (!document.body.classList.contains("page-home")) d.classList.add("logo-solid");
+  })();
+</script>
+<div class="fade is-plain" data-fade aria-hidden="true"></div>

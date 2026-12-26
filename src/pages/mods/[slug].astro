@@ -1,0 +1,268 @@
+---
+// One template, three states (spec 6.3), driven by `status` in src/data/mods.ts.
+import { getCollection } from "astro:content";
+import Page from "../../layouts/Page.astro";
+import ModHero from "../../components/mod/ModHero.astro";
+import ModGallery from "../../components/mod/ModGallery.astro";
+import ModLightbox from "../../components/mod/ModLightbox.astro";
+import Compare from "../../components/ui/Compare.astro";
+import Media from "../../components/ui/Media.astro";
+import Pending from "../../components/ui/Pending.astro";
+import PixelIcon from "../../components/ui/PixelIcon.astro";
+import PostCard from "../../components/ui/PostCard.astro";
+import { mods, badgeText } from "../../data/mods";
+import { socials } from "../../data/socials";
+import { showPending, site } from "../../data/site";
+import Linked from "../../components/ui/Linked.astro";
+import BootModFull from "../../components/scripts/BootModFull.astro";
+import BootModLite from "../../components/scripts/BootModLite.astro";
+import type { GalleryItem, Mod } from "../../data/types";
+import { faqLd, modLd, pageTitle } from "../../lib/seo";
+import { variantSet, FEATURE_SIZES, FEATURE_SIZES_FLIP, MOD_HERO_SIZES } from "../../lib/media";
+import "../../styles/sections/mod.css";
+import "../../styles/sections/pages.css";
+
+export function getStaticPaths() {
+  return mods.map((mod) => ({ params: { slug: mod.slug }, props: { mod } }));
+}
+
+const { mod } = Astro.props as { mod: Mod };
+const released = mod.status === "released";
+const dl = mod.download;
+const posts = (await getCollection("devlog")).filter((p) => p.data.mod === mod.devlogTag).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const plannedPost = mod.status === "planned" ? posts[0] : undefined;
+// Lightbox items: the gallery, plus the before/after pairs when they exist.
+const items: GalleryItem[] = [
+  ...mod.compare.map((c) => ({ kind: "compare" as const, after: c.after, before: c.before })),
+  ...mod.gallery.map((image) => ({ kind: "image" as const, image })),
+];
+// SoftwareApplication (with its free download) only for released mods (spec 9); FAQPage where there is a FAQ.
+const ld = released || mod.status === "in-development" ? [modLd(mod), ...(mod.faq.length ? [faqLd(mod.faq)] : [])] : undefined;
+const follow = [...socials];
+// Round 2 B6: an evidence block shows only with real media (before/after pairs or a clip); in the review build it
+// shows a pending panel instead, so the owner sees where it goes. Numbering follows the blocks actually shown.
+const hasEvidence = (f: Mod["features"][number]) => !!(f.evidence && (f.evidence.compare.length || f.evidence.clip));
+const features = mod.features.filter((f) => !f.evidence || hasEvidence(f) || showPending);
+// L4: the first released mod (Next Gen Traffic today), linked from in-development mod pages.
+const released0 = mods.find((m) => m.status === "released" && m.slug !== mod.slug);
+// The preload must ask for the same file the hero shows (heroImage when set, else the key image).
+const heroImg = mod.heroImage ?? mod.keyImage;
+const keySet = heroImg ? variantSet(heroImg) : undefined;
+// Open Graph image: <key image>-og.jpg (1200x630) when the owner image has one exported.
+const ogImage = mod.keyImage ? { src: mod.keyImage.src.replace(/\.(jpe?g|png|webp|avif)$/i, "-og.jpg"), width: 1200, height: 675, alt: mod.keyImage.alt } : undefined;
+---
+<Page page="mod" title={pageTitle(mod.seoTitle ?? mod.name)} description={mod.seoDescription} jsonLd={ld} image={ogImage}>
+  {keySet && <link slot="head" rel="preload" as="image" type="image/avif" imagesrcset={keySet.avif} imagesizes={MOD_HERO_SIZES} fetchpriority="high" />}
+  <ModHero mod={mod} />
+
+  {released && (
+    <>
+      <section class="msec mover" aria-label="Overview">
+        <div class="mod-pad">
+          <div class="mover__body">
+            {mod.overview.map((p) => <p>{p}</p>)}
+            {mod.formerly && <p class="mover__formerly px">Formerly {mod.formerly}</p>}
+            {mod.draft && showPending && <p class="draft-note">Draft copy awaiting owner approval.</p>}
+          </div>
+        </div>
+      </section>
+
+      {/* Order (owner, 2026-11-11): say what it is in a few lines, then SHOW it (before/after + gallery, like the reference site),
+          then the detail: the "What is...?" answer, feature blocks, requirements, getting it, FAQ. */}
+      <section class="mstats" aria-label="At a glance">
+        <div class="mod-pad">
+          <ul class="mstats__list" role="list">
+            {mod.stats.map((s) => <li class="mstats__item px">{s}</li>)}
+          </ul>
+        </div>
+      </section>
+
+      {(mod.compare.length > 0 || showPending) && <section class="msec mcmp" aria-labelledby="cmp-title">
+        <div class="mod-pad">
+          <div class="msec__head"><div class="tag px">Before / after</div><h2 id="cmp-title" class="msec__title px" data-decode>{mod.compare.length ? "See the difference" : "Screenshots"}</h2></div>
+          {mod.compare.length ? (
+            <div class="mcmp__list">{mod.compare.map((c) => <Compare pair={c} />)}</div>
+          ) : (
+            <div class="mcmp__list mcmp__list--gallery"><Pending what="Before/after pairs (same place, camera, time, weather)" ratio="16/9" /><Pending what="Before/after pairs" ratio="16/9" /></div>
+          )}
+        </div>
+      </section>}
+
+      {(items.length > 0 || showPending) && (
+        <section class="msec" aria-labelledby="gal-title">
+          <div class="mod-pad"><div class="msec__head"><div class="tag px">Gallery</div><h2 id="gal-title" class="msec__title px" data-decode>{mod.shortName} in Los Santos</h2></div></div>
+          {items.length ? <ModGallery items={items} /> : (
+            <div class="mod-pad"><div class="mgal__pending">{[1, 2, 3, 4, 5, 6].map(() => <Pending what="Gallery screenshot" ratio="16/9" />)}</div></div>
+          )}
+        </section>
+      )}
+
+      {mod.answer && (
+        <section class="msec manswer" aria-labelledby="answer-title">
+          <div class="mod-pad">
+            <h2 id="answer-title" class="msec__title px" data-decode>{mod.answer.question}</h2>
+            {mod.answer.text.split("\n\n").map((p, i) => <p class:list={["manswer__text", { "manswer__lead": i === 0 }]}>{p}</p>)}
+          </div>
+        </section>
+      )}
+
+      <section class="msec mfeat" aria-label="Features">
+        <div class="mod-pad">
+          {features.map((f, i) => (
+            <article class:list={["mfeat__item", { "is-flip": i % 2 === 1, "is-text": !f.image && !f.evidence && !showPending }]}>
+              {f.evidence ? (
+                <div class="mfeat__media">
+                  {f.evidence.compare[0] ? <Compare pair={f.evidence.compare[0]} />
+                    : f.evidence.clip ? <video class="mfeat__clip" controls playsinline preload="none" poster={f.evidence.clip.poster.src} aria-label={f.evidence.clip.caption}><source src={f.evidence.clip.src} type="video/mp4" /></video>
+                    : <Pending what="Evidence: before/after pairs (A3) or a mission clip" ratio="16/9" />}
+                </div>
+              ) : (f.image || showPending) && <div class="mfeat__media"><Media image={f.image} what={`Feature image: ${f.title}`} thumbs sizes={i % 2 === 1 ? FEATURE_SIZES_FLIP : FEATURE_SIZES} /></div>}
+              <div class="mfeat__text">
+                <div class="mfeat__num px">{String(i + 1).padStart(2, "0")}</div>
+                <h2 class="mfeat__title px" data-decode>{f.title}</h2>
+                {f.body.map((p) => <p>{p}</p>)}
+                {f.list && <ul class="mfeat__list" role="list">{f.list.map((x) => <li><PixelIcon name="plus" /><span>{x}</span></li>)}</ul>}
+                {f.table && (
+                  <table class="mfeat__table">
+                    <thead><tr><th scope="col" class="px">{f.table.head[0]}</th><th scope="col" class="px">{f.table.head[1]}</th></tr></thead>
+                    <tbody>{f.table.rows.map(([k, v]) => <tr><th scope="row">{k}</th><td class="px">{v}</td></tr>)}</tbody>
+                    {f.table.total && <tfoot><tr><th scope="row" class="px">{f.table.total[0]}</th><td class="px">{f.table.total[1]}</td></tr></tfoot>}
+                  </table>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </>
+  )}
+
+  {released && (
+    <>
+      <section class="msec mreq" aria-labelledby="req-title">
+        <div class="mod-pad mreq__grid">
+          <div>
+            <div class="tag px">Requirements</div>
+            <h2 id="req-title" class="msec__title px" data-decode>What you need to play</h2>
+            <dl class="mreq__list">
+              {mod.requirements.map((r) => (
+                <div class="mreq__row"><dt class="px"><Linked text={r.label} links={r.links} /></dt><dd><span class="mreq__val">{r.value}</span>{r.note && <span class="mreq__note">{r.note}</span>}</dd></div>
+              ))}
+            </dl>
+            {mod.installGuide && <a class="text-link px" href="/guides/">All guides →</a>}
+          </div>
+          <div>
+            <div class="tag px">Version history</div>
+            <h2 class="msec__title px" data-decode>What's in each update</h2>
+            <ol class="mver" role="list">
+              {mod.versions.map((v) => (
+                <li class="mver__item">
+                  <div class="mver__head px"><span>v{v.version}</span>{v.date ? <time>{v.date}</time> : showPending && <span class="draft-note">Release date pending</span>}</div>
+                  <ul role="list">{v.notes.map((n) => <li>{n}</li>)}</ul>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="msec mget dither-edge" id="download" aria-labelledby="get-title">
+        <div class="mod-pad">
+          <div class="tag px">How to get it</div>
+          <h2 id="get-title" class="msec__title px" data-decode>Download {mod.shortName}</h2>
+          <div class="mget__grid">
+            {dl && (
+              <div class="mget__tier">
+                <div class="tier__name px">{mod.shortName} {mod.versions[0]?.version}</div>
+                <div class="tier__price"><span class="tier__num px">Free</span><span class="tier__per px">{dl.size}</span></div>
+                <ul class="tier__list" role="list">{["One zip from " + dl.host, ...["Game", "Mode"].map((k) => mod.requirements.find((r) => r.label === k)?.value), "One-click installer included"].filter(Boolean).map((x) => <li><PixelIcon name="check" /><span>{x}</span></li>)}</ul>
+                <a class="btn btn--solid" href={dl.url} rel="noopener" target="_blank" data-glitch><span>Download</span><span aria-hidden="true">→</span></a>
+              </div>
+            )}
+            <ol class="steps__list steps__list--compact" role="list">
+              {mod.install.map((s, i) => (
+                <li class="step"><span class="step__num px">{String(i + 1).padStart(2, "0")}</span><span class="step__body">{s}</span></li>
+              ))}
+            </ol>
+          </div>
+          {mod.installGuide && <a class="text-link px" href={mod.installGuide}>Read the install guide →</a>}
+        </div>
+      </section>
+
+    </>
+  )}
+
+  {!released && (
+    <section class="msec mplan" aria-label={badgeText(mod)}>
+      <div class="mod-pad">
+        {/* Owner 2026-11-12: the "Classified" panel is gone; planned mods show their text like in-development ones. */}
+        {(
+          <div class="mplan__text">
+            <h2 class="tag px mplan__h">{mod.plannedHeading ?? "What it will do"}</h2>
+            {mod.plannedText.length ? (
+              <>
+                {mod.plannedText.slice(0, mod.plannedListAt ?? 1).map((p) => <p>{p}</p>)}
+                {mod.plannedList && <ul class="mfeat__list mplan__list" role="list">{mod.plannedList.map((x) => <li><PixelIcon name="plus" /><span>{x}</span></li>)}</ul>}
+                {mod.plannedText.slice(mod.plannedListAt ?? 1).map((p) => <p>{p}</p>)}
+                {mod.draft && showPending && <p class="draft-note">Draft copy awaiting owner approval.</p>}
+              </>
+            ) : showPending && <p class="draft-note">Owner text pending: what {mod.name} will do.</p>}
+          </div>
+        )}
+
+        {posts.length > 0 ? (
+          <div class="mplan__posts">
+            <div class="tag px">{mod.status === "planned" ? "Read the article" : "From the devlog"}</div>
+            <ul class="posts__grid" role="list">{(plannedPost ? [plannedPost] : posts).map((p) => <li><PostCard post={p} /></li>)}</ul>
+          </div>
+        ) : showPending ? (
+          <p class="draft-note">Devlog posts pending (owner).</p>
+        ) : null}
+
+        {/* The hero's "Follow" button (#follow) lands on the Follow links themselves, not the top of this section. */}
+        <div class="mplan__follow" id="follow">
+          <div class="tag px">Follow</div>
+          <ul class="mplan__links" role="list">
+            {follow.map((x) => <li><a class="text-link px" href={x.url} rel="noopener" target="_blank"><PixelIcon name={x.icon} /><span>{x.name}</span></a></li>)}
+            <li><a class="text-link px" href="/devlog/">Devlog →</a></li>
+            {/* L4: an in-development mod links to the released mod and to About; the anchors are the page names. */}
+            {mod.status === "in-development" && released0 && <li><a class="text-link px" href={`/mods/${released0.slug}/`}>{released0.shortName} →</a></li>}
+            {mod.status === "in-development" && <li><a class="text-link px" href="/about/">About {site.brand} →</a></li>}
+          </ul>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {/* In-development mods with owner screenshots get the same gallery + lightbox as released ones. */}
+  {!released && items.length > 0 && (
+    <section class="msec" aria-labelledby="gal-title">
+      <div class="mod-pad"><div class="msec__head"><div class="tag px">Gallery</div><h2 id="gal-title" class="msec__title px" data-decode>{mod.shortName} in Los Santos</h2></div></div>
+      <ModGallery items={items} />
+    </section>
+  )}
+
+  {mod.faq.length > 0 && (
+    <section class="msec mfaq" aria-labelledby="faq-title">
+      <div class="mod-pad">
+        <div class="tag px">FAQ</div>
+        <h2 id="faq-title" class="msec__title px" data-decode>Questions</h2>
+        <div class="mfaq__list">
+          {mod.faq.map((f) => (
+            <details class="mfaq__item">
+              <summary class="mfaq__q"><span class="px">{f.q}</span><PixelIcon name="plus" class="mfaq__icon" /></summary>
+              <div class="mfaq__a"><p><Linked text={f.a} links={f.links} /></p></div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <Fragment slot="after">
+    {items.length > 0 && <ModLightbox items={items} />}
+  </Fragment>
+</Page>
+{/* P3: released mods load the full mod script (gallery, lightbox, before/after); the others a lighter one. */}
+{/* An in-development mod with a gallery needs the gallery and lightbox scripts too. */}
+{released || items.length > 0 ? <BootModFull /> : <BootModLite />}

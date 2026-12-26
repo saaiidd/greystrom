@@ -1,0 +1,57 @@
+---
+import { site } from "../data/site";
+import { mods, singleMod } from "../data/mods";
+import { navLinks, downloadLink } from "../data/nav";
+import Wordmark from "./brand/Wordmark.astro";
+import Icon from "./brand/Icon.astro";
+import Badge from "./ui/Badge.astro";
+import Media from "./ui/Media.astro";
+import { MEGA_CARD_SIZES } from "../lib/media";
+const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const current = (href: string) => (href.replace(/\/+$/, "") === path ? "page" : undefined);
+const inMods = path === "/mods/" || path.startsWith("/mods/");
+---
+<header class="nav" id="site-nav">
+  <div class="nav__bg" aria-hidden="true"></div>
+  <div class="nav__wrap">
+    <div class="nav__body">
+      <a class="nav__brand" href="/" aria-label={site.brand}>
+        <span class="nav__mark" aria-hidden="true"><Icon /></span>
+        <span class="nav__icon" aria-hidden="true"><Icon /></span>
+        <div class="nav__brand-text" data-brand-text aria-hidden="true">[{site.brand.toUpperCase()}]</div>
+        <div class="wordmark" data-wordmark aria-hidden="true"><Wordmark /></div>
+      </a>
+      <nav class="nav__menu" id="nav-menu" aria-label="Main">
+        <div class="nav__links">
+          {/* One mod: a plain link to it instead of a menu with one card (owner 2026-12-26). */}
+          {singleMod && <a data-scramble-in data-nav-link href={`/mods/${singleMod.slug}/`} aria-current={current(`/mods/${singleMod.slug}/`)}>The mod</a>}
+          {!singleMod && <div class="mods-nav" data-mods-nav>
+            <button type="button" class="mods-nav__trigger" data-mods-toggle data-scramble-in aria-expanded="false" aria-controls="mods-mega" aria-current={inMods ? "page" : undefined}>
+              <span>Mods</span>
+              <span class="mods-nav__chev" aria-hidden="true"><svg viewBox="0 0 6 4" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h2v1H0zM4 0h2v1H4zM1 1h2v1H1zM3 1h2v1H3zM2 2h2v1H2z"></path></svg></span>
+            </button>
+          </div>}
+          {navLinks.map((n) => <a data-scramble-in data-nav-link href={n.href} aria-current={current(n.href)}>{n.label}</a>)}
+        </div>
+        <a class="nav__join-m" href={downloadLink.href} rel="noopener" target="_blank">{downloadLink.label}</a>
+      </nav>
+      {!singleMod && <div class="mega__scrim" data-mods-scrim aria-hidden="true"></div>}
+      {!singleMod && <div class="mega" id="mods-mega" data-mods-mega>
+        <div class="mega__grid">
+          {mods.map((m) => (
+            <a href={`/mods/${m.slug}/`} class="mega-card" aria-current={current(`/mods/${m.slug}/`)}>
+              <span class="mega-card__img"><Media image={m.keyImage} what={`${m.shortName} key image`} thumbs sizes={MEGA_CARD_SIZES} /></span>
+              <span class="mega-card__game"><Badge mod={m} /></span>
+              <span class="mega-card__name">{m.name}</span>
+            </a>
+          ))}
+          <a href="/mods/" class="mega__all">All mods <span aria-hidden="true">→</span></a>
+        </div>
+      </div>}
+      <a class="nav__join btn btn--solid" href={downloadLink.href} rel="noopener" target="_blank" data-glitch aria-label={downloadLink.label}><span class="nav__join-long">{downloadLink.label}</span><span class="nav__join-short" aria-hidden="true">Get</span></a>
+      <button type="button" class="nav__burger" data-burger aria-expanded="false" aria-controls="nav-menu" aria-label="Menu">
+        <span class="nav__burger-icon" aria-hidden="true"><span></span></span>
+      </button>
+    </div>
+  </div>
+</header>

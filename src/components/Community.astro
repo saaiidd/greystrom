@@ -1,0 +1,63 @@
+---
+import { brand, community } from "../data/site";
+const active = Math.max(0, community.tiers.findIndex((t) => t.featured));
+const tier = community.tiers[active];
+const perks = [...new Set(community.tiers.slice(0, active + 1).flatMap((t) => t.perks))];
+---
+<section id="community" class="comm" data-community>
+  <div class="comm__body">
+    <div class="comm__stage" data-comm-stage>
+      <div class="comm__bg" aria-hidden="true">
+        <div class="comm__grid" data-comm-grid data-pool={community.clips.join("|")}>
+          {[0, 1, 2, 3, 4, 5].map(() => (
+            <div class="comm__cell">
+              <video class="comm__vid" data-park-video muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture draggable="false"></video>
+            </div>
+          ))}
+        </div>
+        <div class="comm__grade"></div>
+      </div>
+      <div class="comm__shield" aria-hidden="true"></div>
+      <div class="comm__inner">
+        <div class="comm__lead">
+          <div class="comm__brand">
+            <span class="comm__mark" aria-hidden="true"></span>
+            <span class="comm__brand-text" data-comm-brand>{brand.word}</span>
+          </div>
+          <div class="comm__count">
+            <span class="comm__num" data-comm-count={community.count}>{community.count.toLocaleString("en-US")}</span>
+            <span class="comm__label">{community.label}</span>
+          </div>
+          <h2 class="comm__headline" data-comm-headline data-comm-link={community.headlineLink}>{community.headline}</h2>
+        </div>
+        <div class="comm__membership">
+          <script type="application/json" data-comm-tiers set:html={JSON.stringify(community.tiers)}></script>
+          <div class="comm__tabs" role="tablist" aria-label="Membership tiers">
+            {community.tiers.map((t, i) => (
+              <button type="button" class:list={["comm__tab", { "is-active": i === active }]} id={`comm-tab-${i}`} role="tab" aria-selected={i === active ? "true" : "false"} aria-controls="comm-panel" tabindex={i === active ? 0 : -1}>
+                <span class="comm__tab-name">{t.name}</span><span class="comm__tab-price">{t.price}</span>
+              </button>
+            ))}
+          </div>
+          <div class="comm__panel is-in" id="comm-panel" role="tabpanel" aria-labelledby={`comm-tab-${active}`} data-comm-panel>
+            <div class="comm__panel-inner">
+              <div class="comm__panel-top">
+                <div class="comm__panel-id"><span class={`comm__panel-name is-${tier.name.toLowerCase()}`} data-comm-name>{tier.title}</span></div>
+                <div class="comm__panel-price"><b data-comm-price>{tier.price}</b><span data-comm-period>{tier.period}</span></div>
+              </div>
+              <p class="comm__summary" data-comm-summary>{tier.summary}</p>
+              <ul class="comm__perks" data-comm-perks>
+                {perks.map((p) => <li class="comm__perk"><span class="comm__perk-mark" aria-hidden="true"></span><span>{p}</span></li>)}
+              </ul>
+              <p class:list={["comm__panel-note", { "is-empty": !tier.note }]} data-comm-note>
+                <span class="comm__note-ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0l1.9 5.1L15 7l-5.1 1.9L8 14 6.1 8.9 1 7l5.1-1.9z"/></svg></span>
+                <span data-comm-note-text>{tier.note}</span>
+              </p>
+              <a class="comm__cta" data-comm-cta href="#community">Join</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

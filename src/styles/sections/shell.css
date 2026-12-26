@@ -1,0 +1,329 @@
+@layer sections {
+  /* Page reveal */
+  html.js .site { opacity: 0; pointer-events: none; transition: opacity .8s; }
+  html.js [data-hide-content] { opacity: 0; pointer-events: none; transition: opacity .8s; }
+  html.js [data-scramble-in] { visibility: hidden; }
+  html.js .site.is-ready { opacity: 1; pointer-events: auto; }
+  /* Failsafe (SEO I3): if the home script never runs, show the page anyway after 3 s. */
+  @keyframes site-failsafe { to { opacity: 1; pointer-events: auto; visibility: visible; } }
+  html.js body.page-home .site:not(.is-ready), html.js body.page-home .site:not(.is-ready) [data-hide-content], html.js body.page-home .site:not(.is-ready) [data-scramble-in] { animation: site-failsafe .4s ease 3s forwards; }
+  html.js .site.is-ready, html.js .site.is-ready [data-hide-content], html.js .site.is-ready [data-scramble-in] { animation: none; }
+
+  /* Every page except home: no intro, compact logo, grain over the page */
+  html.js body:not(.page-home) .site { opacity: 1; pointer-events: auto; }
+  html.js body:not(.page-home) [data-scramble-in] { visibility: visible; }
+  body:not(.page-home) .site { position: relative; display: flex; flex-flow: column; min-height: 100vh; }
+  body:not(.page-home) .site::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; background-image: var(--grain); background-size: 140px 140px; }
+  body:not(.page-home) #main { flex: 1; min-width: 0; }
+  body:not(.page-home) .nav__brand-text { display: none; }
+  body:not(.page-home) .wordmark { visibility: visible; pointer-events: auto; }
+  body:not(.page-home) .consent { opacity: 1; pointer-events: auto; }
+
+  /* Boot and page fade */
+  #boot, .fade { position: fixed; inset: 0; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    background-color: var(--c-bg-loader); background-image: radial-gradient(58% 44% at 50% 47%, rgba(139,151,166,.08), rgba(10,13,16,0) 72%); }
+  #boot { z-index: 9999; transition: opacity .55s ease; font-family: var(--ff-mono); }
+  html:not(.js) #boot, html.boot-skip #boot { display: none; }
+  #boot.is-done { opacity: 0; pointer-events: none; }
+  .fade { z-index: var(--z-loader); opacity: 0; pointer-events: none; transition: opacity .38s ease; }
+  .fade.is-active { opacity: 1; pointer-events: auto; }
+  /* Script timers normally clear these within 12 s. This covers the case where the script never runs at all. */
+  @keyframes overlay-failsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+  .fade.is-active, #boot:not(.is-done) { animation: overlay-failsafe .4s ease 14s forwards; }
+  .fade.is-exit { transition: opacity .16s ease; }
+  html.reduce .fade { display: none; }
+  .fade__spin { position: absolute; inset: 0; margin: auto; z-index: 2; width: 2.2rem; height: 2.2rem; border: 2px solid rgba(195,204,214,.22); border-top-color: var(--c-silver);
+    border-radius: 50%; opacity: 0; transition: opacity .2s ease; animation: spin .7s linear infinite; }
+  .page-legal .fade.is-plain.is-active .fade__spin, .page-store .fade.is-plain.is-active .fade__spin, .page-product .fade.is-plain.is-active .fade__spin, html.quietload .fade.is-active .fade__spin { opacity: 1; }
+  html.quietload .fade__in { display: none !important; }
+  .fade.is-away .fade__spin { opacity: 0 !important; transition: none; }
+  .fade__in, .boot__in { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 1.15rem; padding: 0 1.5rem; font-family: var(--ff-mono); color: var(--c-fg); }
+  .fade__in { opacity: 0; transition: opacity .2s ease; }
+  .fade.is-active .fade__in { opacity: 1; }
+  .fade.is-plain .fade__in { opacity: 0 !important; }
+  .load-label { font-family: var(--ff-pixel); font-size: var(--px-16); line-height: 1; letter-spacing: .125em; text-transform: uppercase; opacity: .85; }
+  .load-dots > i { display: inline-block; font-style: normal; opacity: 0; animation: 1s steps(1,end) infinite; }
+  .load-dots > i:nth-child(1) { animation-name: dot1; }
+  .load-dots > i:nth-child(2) { animation-name: dot2; }
+  .load-dots > i:nth-child(3) { animation-name: dot3; }
+  .load-bar { width: min(66vw, 520px); height: 22px; display: flex; gap: 3px; position: relative; }
+  .load-bar > i { flex: 1 1 0; min-width: 0; border-radius: 1px; background-color: rgba(139,151,166,.09); box-shadow: inset 0 0 0 1px rgba(195,204,214,.05); transition: background-color .2s ease, box-shadow .2s ease; }
+  .load-bar > i.is-on { background-color: #c3ccd6; animation: blk-shimmer 1.8s ease-in-out infinite; animation-delay: calc(var(--i,0) * 70ms - 1.8s); }
+  .load-pct { font-family: var(--ff-pixel); font-size: var(--px-16); line-height: 1; letter-spacing: .125em; opacity: .85; color: var(--c-steel-mid); }
+  .is-final .load-bar > i { background-color: var(--c-silver); box-shadow: 0 0 12px 1px rgba(220,228,238,.4); animation: blk-glow .6s cubic-bezier(.2,.7,.2,1) both; }
+  .is-final .load-label { opacity: 1; }
+  .is-final .load-pct { color: var(--c-silver); animation: pct-pop .45s ease-out both; }
+  #boot::before, .fade::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5; background-image: var(--grain); background-size: 140px 140px; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes dot1 { 0%,74% { opacity: 1; } 75%,100% { opacity: 0; } }
+  @keyframes dot2 { 0%,24% { opacity: 0; } 25%,74% { opacity: 1; } 75%,100% { opacity: 0; } }
+  @keyframes dot3 { 0%,49% { opacity: 0; } 50%,74% { opacity: 1; } 75%,100% { opacity: 0; } }
+  @keyframes blk-shimmer { 0%,100% { background-color: #aab4c0; box-shadow: inset 0 0 0 1px rgba(238,242,247,.18), 0 0 0 0 rgba(220,228,238,0); } 45% { background-color: #eef2f7; box-shadow: inset 0 0 0 1px rgba(238,242,247,.55), 0 0 10px 0 rgba(220,228,238,.28); } }
+  @keyframes blk-glow { 0% { box-shadow: 0 0 0 0 rgba(220,228,238,0); } 30% { box-shadow: 0 0 20px 2px rgba(220,228,238,.6); } 100% { box-shadow: 0 0 12px 1px rgba(220,228,238,.4); } }
+  @keyframes pct-pop { 0% { transform: scale(1); } 35% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  @keyframes chroma { 0%,100% { filter: drop-shadow(2px 0 rgba(238,242,247,.7)) drop-shadow(-2px 0 rgba(91,101,115,.9)); } 50% { filter: drop-shadow(-2px 0 rgba(238,242,247,.7)) drop-shadow(2px 0 rgba(91,101,115,.9)); } }
+  @keyframes arrow-pulse { 0%,100% { opacity: .3; } 50% { opacity: 1; } }
+  /* No blur "pulse" (removed 2026-11-11): the copied 20 -> 20.4px infinite backdrop-filter animation cost a style recalc
+     every frame on every page; .audit/perf-2026-11-11/glass-refresh.mjs proved the glass stays up to date without it. */
+
+  /* Nav */
+  .nav { position: fixed; inset: 0 0 auto; z-index: var(--z-nav); font-family: var(--ff-mono); }
+  .nav__bg { position: absolute; top: 0; left: 0; right: 0; height: calc(var(--nav-h, 4.5rem) + 1rem); z-index: 0; pointer-events: none; opacity: 0;
+    background: linear-gradient(180deg, rgba(24,27,36,.42), rgba(20,23,31,.3)); backdrop-filter: blur(20px) saturate(1.5); border-bottom: 1px solid rgba(255,255,255,.14);
+    box-shadow: 0 17px 40px -10px rgba(0,0,0,0); transform: translateZ(0); transition: opacity .5s cubic-bezier(.33,0,.2,1), box-shadow .5s ease; }
+  html.nav-solid:not(.nav-hidden):not(.mods-open) .nav__bg { transition: opacity .2s cubic-bezier(.33,0,.2,1), box-shadow .5s ease; }
+  html.nav-solid .nav__bg { opacity: 1; }
+  html.mods-open .nav__bg { transition: opacity .12s ease, box-shadow .3s ease; box-shadow: 0 17px 40px -10px rgba(0,0,0,.66); }
+  html.mods-open .nav__bg, html.mods-closing .nav__bg { opacity: 1; z-index: 8; }
+  html.nav-hidden .nav__bg { opacity: 0 !important; }
+  html.nav-solid.nav-hidden.nav-peek .nav__bg, html.nav-solid.nav-hidden.mods-open .nav__bg, html.nav-solid.nav-hidden.mods-closing .nav__bg { opacity: 1 !important; }
+  .page-store .nav__bg, .page-product .nav__bg { opacity: 1 !important; }
+  html.nav-hidden .nav { pointer-events: none; }
+  html.nav-hidden .nav__brand { pointer-events: auto; }
+  html.nav-hidden.nav-peek .nav, html.nav-hidden.mods-open .nav, html.nav-hidden.mods-closing .nav { pointer-events: auto; }
+  .nav__wrap { position: relative; padding: round(1.5rem, 1px) round(1.75rem, 1px); } /* whole px so the pixel logo stays on the pixel grid */
+  .nav__body { position: relative; display: grid; grid-template-columns: 1fr 77.25rem; justify-content: space-between; }
+  .nav__brand { position: relative; display: inline-block; justify-self: start; min-width: 7em; min-height: 2.6em; margin: 0; text-transform: uppercase; pointer-events: auto; cursor: pointer; }
+  .nav__brand-text { position: relative; z-index: 30; display: block; white-space: nowrap; font-family: var(--ff-pixel); letter-spacing: .125em; font-size: var(--px-16); line-height: 1; transform: translateY(10px); }
+  .nav__mark { display: none; }
+  /* The phone menu's Mods panel (.mods-sub, cards cloned by nav.ts on first use) is styled only under 768 px.
+     It stays in the DOM, so wider screens must hide it, or it renders inline in the nav bar after the window
+     grows (owner 2026-11-10; inherited from the reference build). */
+  @media (min-width:768px) { .mods-sub { display: none; } }
+  html.logo-solid:not(.mods-open):not(.mods-closing) .nav__brand:hover { animation: chroma .55s ease-in-out 1; }
+  /* Home hero: the big wordmark sits above the menu layer. While the Mods menu is open over the hero it fades out
+     like the rest of the page behind the menu (at tablet widths the two-row menu reached it; owner review 2026-11-10).
+     The transition only exists while the menu is open or closing, so GSAP's scroll-driven wordmark never lags. */
+  html:is(.mods-open, .mods-closing):not(.logo-solid) body.page-home .wordmark { transition: opacity .3s ease; }
+  html.mods-open:not(.logo-solid) body.page-home .wordmark { opacity: 0 !important; }
+  /* The logo hides and peeks with the nav bar, so it never floats alone over content (owner 2026-11-10).
+     Inner pages: always. Home: only once the hero is passed (nav-solid), so the reference site's wordmark-docking scroll is untouched. */
+  @media (min-width:768px) {
+    body:not(.page-home) :is(.nav__brand, .wordmark), html.nav-solid body.page-home :is(.nav__brand, .wordmark) { transition: opacity .5s cubic-bezier(.33,0,.2,1), translate .5s cubic-bezier(.33,0,.2,1); }
+    html.nav-hidden body:not(.page-home) :is(.nav__brand, .wordmark),
+    html.nav-hidden.nav-solid body.page-home :is(.nav__brand, .wordmark) { opacity: 0 !important; translate: 0 -16px; pointer-events: none !important; }
+    /* body:is(.page-home, :not(.page-home)) matches every page but carries a class's weight, so this beats the Home hide
+       rule above (it has the extra .nav-solid); without it the hover peek showed the nav without its logo on Home. */
+    html.nav-hidden:is(.nav-peek, .mods-open, .mods-closing) body:is(.page-home, :not(.page-home)) :is(.nav__brand, .wordmark) { opacity: 1 !important; translate: none; pointer-events: auto !important; }
+  }
+
+  .brand-mask { display: block; overflow: hidden; }
+  .brand-inner { display: block; will-change: transform; }
+
+  /* Pixel wordmark: one logo pixel = --u. In the nav it is exactly 2 screen px (font-size 2px / 2.0625), 14 px tall.
+     Nav lockup on whole pixels: icon 26 px at top 4, caps of the 16 px text and the 14 px wordmark at top 10, so all centres = 17 px. */
+  .wordmark { --u: 2.0625em; position: absolute; top: 10px; left: 38px; z-index: 30; display: flex; align-items: flex-end; justify-content: center; width: max-content; height: calc(var(--u) * 7); font-size: calc(2px / 2.0625); pointer-events: none; visibility: hidden; text-transform: none; }
+  html:not(.logo-solid) .wordmark { z-index: 1; }
+  html.mods-open .wordmark, html.mods-closing .wordmark { z-index: 30; }
+  .wordmark__mask { display: block; overflow: hidden; }
+  .wordmark__letter { display: block; width: calc(var(--u) * 5); height: calc(var(--u) * 7); will-change: transform; }
+  .wordmark__mask + .wordmark__mask { margin-left: var(--u); }
+  .nav__icon { position: absolute; left: 0; top: 4px; z-index: 30; display: block; width: 26px; height: 26px; }
+  .nav__icon .gicon, .nav__mark .gicon { width: 100%; height: 100%; }
+  .nav__brand-text { margin-left: 38px; }
+  .nav__menu { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; gap: 2rem; margin: 0; pointer-events: none; text-transform: uppercase;
+    transition: opacity .5s cubic-bezier(.33,0,.2,1), transform .5s cubic-bezier(.33,0,.2,1); }
+  .nav__links { display: flex; align-items: center; gap: 2rem; pointer-events: auto; }
+  .nav__menu a, .mods-nav, .mods-nav__trigger { font-family: var(--ff-pixel); font-weight: 400; text-transform: uppercase; letter-spacing: .125em; line-height: 1; }
+  .nav__menu a, .mods-nav { font-size: var(--px-16); }
+  .nav__menu a { position: relative; display: inline-block; text-align: center; pointer-events: auto; }
+  .nav__menu a::after, .mods-nav__trigger::after { content: ""; position: absolute; left: 0; bottom: -3px; height: 1px; width: 100%; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .3s var(--ease-wipe); }
+  .nav__menu a:hover::after, .mods-nav__trigger:hover::after, .mods-nav.is-open .mods-nav__trigger::after { transform: scaleX(1); }
+  html.nav-hidden .nav__menu, html.nav-hidden .nav__burger { opacity: 0; pointer-events: none; transform: translateY(-16px); }
+  html.nav-hidden .nav__links, html.nav-hidden .nav__menu a { pointer-events: none; }
+  html.nav-hidden.nav-peek .nav__menu, html.nav-hidden.nav-peek .nav__burger, html.nav-hidden.mods-open .nav__menu, html.nav-hidden.mods-open .nav__burger, html.nav-hidden.mods-closing .nav__menu, html.nav-hidden.mods-closing .nav__burger { opacity: 1; pointer-events: auto; transform: none; }
+  html.nav-hidden.nav-peek .nav__links, html.nav-hidden.nav-peek .nav__menu a, html.nav-hidden.mods-open .nav__links, html.nav-hidden.mods-open .nav__menu a { pointer-events: auto; }
+  .nav__burger { display: none; transition: opacity .5s cubic-bezier(.33,0,.2,1), transform .5s cubic-bezier(.33,0,.2,1); }
+
+  .mods-nav { position: relative; display: inline-flex; align-items: center; }
+  .mods-nav__trigger { position: relative; display: inline-flex; align-items: center; gap: .4em; margin: 0; padding: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; line-height: inherit; color: inherit; }
+  .mods-nav__chev { display: inline-flex; align-items: center; transition: transform .25s ease; }
+  .mods-nav__chev svg { width: .7em; height: .7em; }
+  html.mods-open .mods-nav__chev { transform: rotate(180deg); }
+  .mega__scrim { position: fixed; top: calc(var(--nav-h, 4.5rem) + 1rem); left: 0; right: 0; bottom: 0; z-index: 6; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .85s ease, visibility .85s; }
+  html.mods-open .mega__scrim { opacity: 1; visibility: visible; pointer-events: auto; }
+  .mega { position: fixed; top: calc(var(--nav-h, 4.5rem) + 1rem); left: 0; right: 0; z-index: 7; padding: 2rem 0 2.75rem; background: rgba(9,11,15,.32); backdrop-filter: blur(26px) saturate(1.3); border-bottom: 1px solid rgba(255,255,255,.08);
+    box-shadow: 0 1.5rem 3.5rem rgba(0,0,0,.5); visibility: hidden; pointer-events: none; clip-path: inset(0 0 100% 0); transition: clip-path .85s var(--ease-curtain), visibility .85s; font-family: var(--ff-mono); }
+  html.mods-open .mega { visibility: visible; pointer-events: auto; clip-path: inset(0 0 0 0); }
+  .mega__grid { max-width: 64rem; margin: 0 auto; padding: 0 2.5rem; display: grid; grid-template-columns: repeat(3,1fr); gap: 2.4rem 1.4rem; }
+  .mega-card { position: relative; display: flex; flex-direction: column; gap: .65rem; }
+  .mega-card:hover { z-index: 2; }
+  .mega-card__img { position: relative; display: block; aspect-ratio: 16/10; border-radius: .6rem; overflow: hidden; background: rgba(195,204,214,.04); box-shadow: 0 .35rem .9rem rgba(0,0,0,.3); transition: box-shadow .45s var(--ease-out), transform .45s var(--ease-out); }
+  .mega-card:hover .mega-card__img { box-shadow: 0 1.4rem 3.2rem .16rem rgba(0,0,0,.65); transform: scale(1.045); }
+  .mega-card__img img { width: 100%; height: 100%; object-fit: cover; transition: filter .5s ease; }
+  .mega-card:hover .mega-card__img img { filter: brightness(1.08); }
+  .mega-card__img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.55), rgba(0,0,0,.05) 45%, transparent 70%); opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+  .mega-card:hover .mega-card__img::after { opacity: 1; }
+  .mega-card__game { display: block; line-height: 1; }
+  .mega-card__name { font-family: var(--ff-pixel); font-size: var(--px-16); line-height: 1.25; letter-spacing: .0625em; text-transform: uppercase; color: var(--c-fg); }
+  @media (max-width:991px) { .mega__grid { grid-template-columns: repeat(2,1fr); } }
+
+
+  html.mods-open video, html.mods-closing video { filter: blur(.4px); }
+
+  @media (min-width:768px) { .nav__wrap { max-width: 120rem; margin: 0 auto; } }
+
+  /* Scroll helpers */
+  .scroll-arrow { position: fixed; left: 50%; bottom: .65rem; transform: translateX(-50%); z-index: 90; pointer-events: none; transition: opacity .35s ease; color: var(--c-silver); }
+  html:not(.loader-done) .scroll-arrow { opacity: 0 !important; }
+  .scroll-arrow__inner { animation: arrow-pulse 2.4s ease-in-out infinite; will-change: opacity; }
+  .scroll-arrow__inner svg { width: 2.7rem; height: auto; filter: drop-shadow(0 0 8px rgba(238,242,247,.7)) drop-shadow(0 0 16px rgba(238,242,247,.35)); }
+  .progress { --pw: max(4px, .32rem); --p: 0; position: fixed; right: clamp(1.1rem, 2.4vw, 2.5rem); bottom: clamp(1.25rem, 3.2vh, 2.5rem); z-index: 90; pointer-events: none; transition: opacity .5s ease .1s; }
+  html:not(.loader-done) .progress, html.mods-open .progress, html.nav-open .progress, .progress.is-hero, .progress.is-end { opacity: 0; }
+  .progress__track { position: relative; display: block; width: var(--pw); height: 8rem; border-radius: 999px; background: rgba(195,204,214,.18); box-shadow: 0 0 0 1px rgba(0,0,0,.14); }
+  .progress__fill { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--pw) + (100% - var(--pw)) * var(--p)); border-radius: 999px; background: linear-gradient(180deg, rgba(238,242,247,.3), var(--c-silver) 72%); }
+
+  /* Text reveals */
+  .line-mask { display: block; overflow: hidden; }
+  .line-reveal__line { display: block; will-change: clip-path; }
+  .word-mask { display: inline-block; vertical-align: bottom; clip-path: inset(-10% -10% -20% -10%); }
+  .word-inner { display: inline-block; will-change: transform, opacity, filter; }
+
+  /* Consent */
+  .consent { position: fixed; top: .5rem; right: .5rem; z-index: 1010; display: flex; justify-content: space-between; align-items: flex-end; backdrop-filter: blur(2rem); opacity: 0; pointer-events: none; transition: opacity .5s ease .4s; }
+  .consent[hidden] { display: none; }
+  html.loader-done .consent { opacity: 1; pointer-events: auto; }
+  .consent__panel { display: flex; flex-flow: column; gap: 1.75rem; max-width: 29.875rem; padding: 1.25rem; border: .0625rem solid rgba(255,255,255,.2); background-color: rgba(255,255,255,.2); border-radius: .25rem; pointer-events: auto; }
+  .consent__copy { font-family: var(--ff-head); }
+  .consent__title { margin-bottom: .75rem; font-size: 1.25rem; font-weight: 500; letter-spacing: -.06em; line-height: 100%; }
+  .consent__panel p { font-size: 1rem; letter-spacing: -.01em; line-height: 140%; }
+  .consent__actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .consent__btn { position: relative; overflow: hidden; padding: 1.25rem; border: .0625rem solid transparent; background: #fff; color: var(--c-bg); border-radius: .125rem; font-family: var(--ff-body); font-size: .875rem; font-weight: 700; line-height: 100%; text-align: center; text-transform: uppercase; cursor: pointer;
+    transition: color .28s cubic-bezier(.4,0,.2,1), background-color .28s cubic-bezier(.4,0,.2,1), border-color .28s cubic-bezier(.4,0,.2,1); }
+  .consent__btn::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background-image: linear-gradient(180deg, #303138 0%, #1c1d24 100%); opacity: 0; pointer-events: none; transition: opacity .28s cubic-bezier(.4,0,.2,1); }
+  .consent__btn > span { position: relative; z-index: 1; }
+  .consent__btn:not(.is-outline):hover::before { opacity: 1; }
+  .consent__btn:not(.is-outline):hover { color: #fff; }
+  .consent__btn.is-outline { background: transparent; border-color: #fff; color: #fff; }
+  .consent__btn.is-outline::before { display: none; }
+  .consent__btn.is-outline:hover { background-color: rgba(255,255,255,.14); border-color: rgba(255,255,255,.85); }
+
+  /* Custom cursor. Its elements are added once, when the page loads with a mouse. If the input then changes
+     (touch screen, tablet mode, DevTools device mode), the rules below keep them fixed, small and hidden; without
+     them the arrow's SVG fell into the page flow at full width and added 440 px of blank scroll under the footer
+     (owner 2026-11-10). */
+  .cursor-blob, .cursor-dot, .cursor-arrow { position: fixed; top: 0; left: 0; pointer-events: none; }
+  .cursor-arrow svg { display: block; width: 22px; height: 22px; }
+  @media not ((hover:hover) and (pointer:fine)) { .cursor-blob, .cursor-dot, .cursor-arrow { display: none; } }
+  /* Custom cursor */
+  @media (hover:hover) and (pointer:fine) {
+    html.cursor-on, html.cursor-on * { cursor: none !important; }
+    .cursor-blob { position: fixed; top: 0; left: 0; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.06); backdrop-filter: blur(7px) saturate(1.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.42), 0 .35rem 1.4rem rgba(0,0,0,.28); backface-visibility: hidden; pointer-events: none; z-index: 99998; transform: translate(-50%,-50%); will-change: transform; transition: opacity .2s ease; }
+    .cursor-dot { position: fixed; top: 0; left: 0; width: 5px; height: 5px; border-radius: 50%; background: #fff; pointer-events: none; z-index: 99999; transform: translate(-50%,-50%); will-change: transform; transition: opacity .2s ease; }
+    .cursor-arrow { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 99999; will-change: transform; }
+    .cursor-arrow > span { display: block; opacity: 0; transform: scale(.6); transform-origin: 15% 15%; transition: opacity .16s ease, transform .2s var(--ease-press); }
+    .cursor-arrow svg { width: 22px; height: 22px; filter: drop-shadow(0 2px 5px rgba(0,0,0,.5)); }
+    html.cursor-hover .cursor-blob, html.cursor-hover .cursor-dot { opacity: 0; }
+    html.cursor-hover .cursor-arrow > span { opacity: 1; transform: scale(1); }
+    html:not(.cursor-ready) .cursor-blob, html:not(.cursor-ready) .cursor-dot, html:not(.cursor-ready) .cursor-arrow > span { opacity: 0; }
+    html.cursor-on .glyph-hit, html.cursor-on .glyph-hit * { cursor: text !important; }
+    html.cursor-text .cursor-blob, html.cursor-text .cursor-dot, html.cursor-text .cursor-arrow > span { opacity: 0 !important; }
+  }
+
+  /* Phones */
+  @media (max-width:767px) {
+    .nav__wrap { padding: calc(4px + .3rem) .8rem; }
+    .nav__body { position: static; display: flex; justify-content: space-between; align-items: center; }
+    .nav__bg, html.nav-hidden .nav__bg { height: calc(var(--nav-h, 3rem) + .3rem); opacity: 1 !important; }
+    .nav__brand { z-index: 2; min-width: 0; min-height: 1rem; }
+    html.nav-hidden .nav { pointer-events: auto; }
+    .nav__brand-text { display: none; }
+    .nav__mark { position: relative; z-index: 30; display: block; width: 26px; height: 26px; }
+    /* Phones show only .nav__mark; the desktop .nav__icon (sections layer, display:block above) must go here,
+       not in brand.css: a components-layer rule loses to it and both icons drew 4 px apart (owner 2026-11-10). */
+    .nav__icon { display: none; }
+    html.nav-open .nav__mark { z-index: 46; }
+    .wordmark { position: absolute; font-size: .026rem; z-index: 1 !important; }
+    .wordmark__sub { display: none; }
+    body:not(.page-home) .wordmark { display: none; }
+    .nav__menu { position: absolute; inset: 0 0 auto; height: 100dvh; z-index: 30; display: flex; flex-flow: column; align-items: flex-start; justify-content: flex-start; --tap-room-y: 1.05rem; gap: var(--tap-room-y); padding: 5.25rem 1.25rem 2rem; background: var(--c-bg-loader); overflow: auto; overscroll-behavior: contain;
+      clip-path: inset(0 0 100%); visibility: hidden; pointer-events: none; transition: clip-path .62s var(--ease-curtain), visibility .62s; line-height: 100%; }
+    .nav__menu a, .nav__menu .mods-nav { font-size: var(--px-32); }
+    html.nav-open .nav__menu { clip-path: inset(0 0 0%); visibility: visible; pointer-events: auto; opacity: 1; transform: none; }
+    /* Phones never hide the nav bar, so the scroll-hide rules must not switch off clicks either: with the page scrolled,
+       the open menu's links and Mods cards looked fine but ignored every tap (owner 2026-11-10). */
+    html.nav-hidden .nav__menu { transform: none; pointer-events: auto; }
+    html.nav-hidden .nav__links, html.nav-hidden .nav__menu a { pointer-events: auto; }
+    /* --tap-room-y: the gap between menu items, also the most their hit areas may grow into (U1, brand.css). */
+    .nav__links { flex-flow: column; align-items: flex-start; --tap-room-y: 1.05rem; gap: var(--tap-room-y); align-self: stretch; }
+    .nav__menu > a, .nav__links > a, .mods-nav__trigger { text-align: left; }
+    .mods-nav { display: block; align-self: stretch; }
+    .mods-nav__trigger { width: 100%; justify-content: space-between; }
+    .mods-nav__chev svg { width: .5em; height: .5em; }
+    .mods-nav.is-sub-open .mods-nav__chev { transform: rotate(180deg); }
+    .mega, .mega__scrim { display: none; }
+    .mods-sub { display: grid; grid-template-rows: 0fr; align-self: stretch; transition: grid-template-rows .5s var(--ease-curtain); }
+    .mods-nav.is-sub-open .mods-sub { grid-template-rows: 1fr; }
+    .mods-sub__in { overflow: hidden; min-height: 0; }
+    .mods-sub__list { display: flex; flex-direction: column; gap: .15rem; padding: .85rem 0 .35rem; }
+    /* Phone Mods panel (owner 2026-11-10): 16:10 thumb at 96 px, badge + name centred as one block beside it. */
+    .mods-sub .mega-card { display: grid; grid-template-columns: 96px 1fr; grid-template-rows: auto auto; align-content: center; column-gap: 16px; row-gap: 8px; padding: 8px 0; text-align: left; letter-spacing: normal; }
+    .mods-sub .mega-card::after { display: none; }
+    /* "All mods" under the cards: left-aligned like them, its row a full touch target (--tap, one text line inside). */
+    .mods-sub .mega__all { align-self: flex-start; font-size: var(--px-16); padding-block: calc((var(--tap) - 1lh) / 2); line-height: 1; }
+    .mods-sub .mega-card:active { opacity: .7; }
+    .mods-sub .mega-card__img { grid-row: 1 / 3; align-self: center; width: 96px; height: auto; aspect-ratio: 16 / 10; border-radius: 4px; box-shadow: none; transform: none; overflow: hidden; }
+    .mods-sub .mega-card__game { grid-column: 2; align-self: end; }
+    .mods-sub .mega-card__name { grid-column: 2; align-self: start; }
+    /* The badges here are clones made after load, so their pixel-in reveal never runs: show them as they are. */
+    .mods-sub [data-pixel-in] { clip-path: none !important; animation: none !important; }
+    /* Thumb + text needs 96 (thumb) + 16 (gap) + 230 (widest badge, "RELEASED · V1.0") + 32 breathing room = 374 px of
+       list width (measured 2026-11-10; a 360 px screen guess still clipped at 375). Below that: text only, full width.
+       A container query keys off the list's own width, so menu padding or font changes can't make it drift. */
+    .mods-sub__list { container: mods-sub / inline-size; }
+    @container mods-sub (max-width: 373px) { .mods-sub .mega-card { grid-template-columns: 1fr; } .mods-sub .mega-card__img { display: none; } .mods-sub .mega-card__game, .mods-sub .mega-card__name { grid-column: 1; } }
+    .mods-sub .mega-card__game { line-height: 1; }
+    .mods-sub .mega-card__name { font-size: var(--px-16); letter-spacing: .0625em; line-height: 1.25; }
+    .nav__burger { position: relative; z-index: 45; display: flex; align-items: center; justify-content: center; width: 1.85rem; height: 1.85rem; margin-right: -.28rem; }
+    .nav__burger::after { content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: max(100%, 2.75rem); height: max(100%, 2.75rem); }
+    html.nav-hidden .nav__burger { opacity: 1; transform: none; pointer-events: auto; }
+    .nav__burger-icon { position: relative; display: block; width: 1.05rem; height: .7rem; }
+    .nav__burger-icon::before, .nav__burger-icon::after, .nav__burger-icon > span { content: ""; position: absolute; left: 0; width: 100%; height: 2px; background: var(--c-silver); border-radius: 0; transition: transform .42s var(--ease-curtain), opacity .22s ease; }
+    .nav__burger-icon::before { top: 0; }
+    .nav__burger-icon > span { top: 50%; margin-top: -1px; }
+    .nav__burger-icon::after { bottom: 0; }
+    html.nav-open .nav__burger-icon::before { opacity: 0; transform: translateY(calc(.35rem - 1px)); }
+    html.nav-open .nav__burger-icon::after { opacity: 0; transform: translateY(calc(-.35rem + 1px)); }
+    html.nav-open .wordmark { opacity: 0; }
+    .progress { display: none; }
+    .consent { top: auto; bottom: .5rem; left: .5rem; }
+    .consent__panel { gap: 1.25rem; text-align: center; padding: 1rem; }
+    .consent__actions { gap: .75rem; }
+    .consent__btn { padding: 1rem; }
+  }
+
+  /* Reduced motion: motion that plays by itself stops; scroll-driven motion stays under the user's control. */
+  @media (prefers-reduced-motion:reduce) {
+    .scroll-arrow__inner, .load-dots > i, .load-bar > i.is-on, html.mods-open .mega, .nav__bg { animation: none; }
+    .load-dots > i { opacity: 1; }
+    html.logo-solid:not(.mods-open):not(.mods-closing) .nav__brand:hover { animation: none; filter: none; }
+  }
+
+  /* (In the sections layer so it overrides the nav rules above; components-layer rules would lose.) */
+  /* Compact desktop nav (768-1119 px): the pixel font is wider than the rebuild's, so the centred menu no longer clears
+     the brand and the Join button (measured: needs >= 1080 px). Tighter gaps, menu right-aligned beside a short JOIN. */
+  /* html.nav-compact: set by pixelsnap.ts whenever the full header would actually collide at the current size and zoom
+     (measured, not guessed: at 80% / 125% zoom the crisp pixel text is wider, so 1119 px is not enough). */
+  @media (min-width:768px) and (max-width:1119px) {
+    .nav__links, .nav__menu { gap: 16px; }
+    .nav__menu a, .mods-nav__trigger { letter-spacing: .0625em; }
+    .nav__menu { left: auto; right: 104px; justify-content: flex-end; }
+    .nav__join { padding: 10px 14px; }
+    .nav__join-long { display: none; }
+    .nav__join-short { display: inline; }
+  }
+  @media (min-width:768px) {
+    html.nav-compact :is(.nav__links, .nav__menu) { gap: 16px; }
+    html.nav-compact :is(.nav__menu a, .mods-nav__trigger) { letter-spacing: .0625em; }
+    html.nav-compact .nav__menu { left: auto; right: 104px; justify-content: flex-end; }
+    html.nav-compact .nav__join { padding: 10px 14px; }
+    html.nav-compact .nav__join-long { display: none; }
+    html.nav-compact .nav__join-short { display: inline; }
+  }
+  /* Narrowest desktop widths: on Home's top state the icon stands in for the [GREYSTROM] text (the hero wordmark is right below). */
+  @media (min-width:768px) and (max-width:919px) {
+    html:not(.logo-solid) .nav__brand-text { visibility: hidden !important; }
+  }
+
+}

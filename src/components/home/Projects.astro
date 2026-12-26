@@ -1,0 +1,19 @@
+---
+// Home "All projects" (spec 6.1 step 5) and the /mods overview: one card per mod from data.
+import { mods } from "../../data/mods";
+import { home } from "../../data/pages";
+import ModCard from "../ui/ModCard.astro";
+const { heading = home.projects.heading, tag = home.projects.tag, id = "projects", level = "h2" } = Astro.props;
+const H = level;
+---
+<section id={id} class="projects dither-edge">
+  <div class="sect__wrap">
+    <div class="sect__head">
+      <div class="tag px">{tag}</div>
+      <H class="sect__title px" data-decode>{heading}</H>
+    </div>
+    <ul class="projects__grid" role="list">
+      {mods.map((m) => <li><ModCard mod={m} /></li>)}
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,54 @@
+---
+// /guides/<mod>/<guide> (spec 6.6): long text in Satoshi, step titles (h2/h3) in the pixel font.
+import { getCollection, render } from "astro:content";
+import Page from "../../../layouts/Page.astro";
+import { modBySlug } from "../../../data/mods";
+import { showPending } from "../../../data/site";
+import { pageTitle, techArticleLd } from "../../../lib/seo";
+import { longDate, isoDate } from "../../../lib/dates";
+import Breadcrumbs from "../../../components/ui/Breadcrumbs.astro";
+import "../../../styles/sections/about.css";
+import "../../../styles/sections/pages.css";
+
+export async function getStaticPaths() {
+  return (await getCollection("guides")).map((guide) => {
+    const [mod, name] = guide.id.split("/");
+    return { params: { mod, guide: name }, props: { guide } };
+  });
+}
+const { guide } = Astro.props;
+const { Content, headings } = await render(guide);
+const m = modBySlug(guide.id.split("/")[0]);
+const toc = headings.filter((h) => h.depth === 2);
+const description = guide.data.description ?? guide.data.summary;
+const { published, updated } = guide.data;
+---
+<Page title={pageTitle(m && !guide.data.title.includes(m.shortName) ? `${guide.data.title}: ${m.shortName}` : guide.data.title)} description={description} page="legal"
+  crumb={guide.data.title} jsonLd={techArticleLd({ title: guide.data.title, description, path: Astro.url.pathname, mod: m, published, updated })}>
+  <article class="legal guide">
+    <div class="legal__wrap">
+      <div class="legal__head">
+        {/* U3: the trail replaces the old "← Guides" link and the mod-name link under it: its steps are Guides and
+            the mod (linked to the mod's page), so showing them again would repeat the same links. */}
+        <Breadcrumbs />
+        {updated && <div class="article__meta px"><span>Last updated <time datetime={isoDate(updated)}>{longDate(updated)}</time></span></div>}
+        <h1 class="legal__title px" data-decode>{guide.data.title}</h1>
+        {toc.length > 1 && (
+          <nav class="guide__toc" aria-label="On this page">
+            <ol role="list">{toc.map((h) => <li><a class="px" href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+          </nav>
+        )}
+      </div>
+      <div class="legal__text guide__text">
+        {guide.data.draft && showPending && <p class="legal__note">Draft awaiting owner approval.</p>}
+        <Content />
+      </div>
+    </div>
+  </article>
+</Page>
+
+<script>
+  import { boot } from "../../../scripts/entries/common";
+  import { initInner } from "../../../scripts/entries/inner";
+  boot([initInner]);
+</script>

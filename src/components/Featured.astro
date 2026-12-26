@@ -1,0 +1,51 @@
+---
+// Featured mod (spec 6.1 step 4): the rebuild's featured layout, with a before/after slider in the card,
+// 3 key features and a "See the mod" link instead of the trailer carousel.
+import { featuredMod as m } from "../data/mods";
+import { home } from "../data/pages";
+import Badge from "./ui/Badge.astro";
+import Compare from "./ui/Compare.astro";
+import Pending from "./ui/Pending.astro";
+import Media from "./ui/Media.astro";
+import { FEATURED_KEY_SIZES, FEATURED_BG_SIZES } from "../lib/media";
+const pair = m.compare[0];
+// The card shows the mod (before/after pair, else its key image); the background is a separate owner image.
+const bg = home.featured.background;
+const key = m.keyImage;
+---
+<section id="featured" class="featured">
+  <div class="featured__pad">
+    <div class="featured__body">
+      <div class="feat-bg" aria-hidden="true">
+        <div class="feat-bg__stage">
+          {bg ? <Media image={{ ...bg, alt: "" }} class="feat-bg__img is-on" sizes={FEATURED_BG_SIZES} /> : <Pending what="Featured background image (different from the card image)" class="feat-bg__img is-on" />}
+        </div>
+        <div class="feat-bg__scrim"></div>
+      </div>
+
+      <div class="featured__intro">
+        <h2 class="featured__title" data-feat-title>{home.featured.heading}</h2>
+        <p class="featured__typed" data-feat-typed>{home.featured.typed}</p>
+      </div>
+
+      <div class="feat" data-featured>
+        <div class="feat__media" data-cursor-hit>
+          {pair ? <Compare pair={pair} /> : key ? <Media image={key} class="feat__key" thumbs sizes={FEATURED_KEY_SIZES} /> : <Pending what={`${m.shortName} before/after pair`} class="feat__pending" />}
+        </div>
+        <div class="feat__text">
+          <div class="feat__label px">{home.featured.label}</div>
+          <div class="feat__name" data-feat-name>{m.name}</div>
+          <div class="feat__game"><Badge mod={m} /></div>
+          <ul class="feat__points">
+            {m.homeFeatures.map((f) => <li>{f}</li>)}
+          </ul>
+          <div class="feat__actions">
+            <a class="feat__btn is-primary" href={`/mods/${m.slug}/`} data-glitch>{home.featured.cta} <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="featured__blur" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>

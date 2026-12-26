@@ -1,0 +1,111 @@
+---
+import Page from "../layouts/Page.astro";
+import { aboutPage as about } from "../data/pages";
+import { creators, creatorsReady, foundersIntro } from "../data/creators";
+import { socials } from "../data/socials";
+import { showPending } from "../data/site";
+import { faqLd, pageTitle, aboutPageLd, organizationLd } from "../lib/seo";
+import Pending from "../components/ui/Pending.astro";
+import Linked from "../components/ui/Linked.astro";
+import Icon from "../components/brand/Icon.astro";
+import PixelIcon from "../components/ui/PixelIcon.astro";
+import "../styles/sections/about.css";
+import "../styles/sections/pages.css";
+---
+<Page title={pageTitle(about.seoTitle)} description={about.seoDescription} page="about" jsonLd={[aboutPageLd({ title: about.seoTitle, description: about.seoDescription }), organizationLd(), faqLd(about.faq)]}>
+  <section class="about-hero">
+    <div class="about-hero__wrap">
+      <div class="about-hero__body">
+        <div class="tag about-hero__tag px">{about.eyebrow}</div>
+        {about.lead
+          ? <h1 class="about-hero__lead" data-hero-element data-word-rise>{about.lead}</h1>
+          : <h1 class="about-hero__lead about-hero__lead--px px" data-decode>Greystrom</h1>}
+        {!about.lead && showPending && <p class="draft-note">Owner text pending: brand story, vision, formerly Ikigai, Watch Dogs origin of the name.</p>}
+      </div>
+    </div>
+    <div class="about-hero__media" aria-hidden="true">
+      <Pending what="About background (screenshot or clip)" class="about-hero__video" />
+      <div class="about-hero__overlay"></div>
+    </div>
+  </section>
+  <section class="about-info">
+    <div class="about-hero__wrap">
+      <div class="about-info__body">
+        {/* Owner 2026-11-12: one job per section, in this order: identity and mods -> mission -> history -> FAQs.
+            The big "...called Ikigai until November 2026" statement and the "Formerly Ikigai" line are gone; the
+            history heading below replaces them. */}
+        <div class="about-answer">
+          <h2 class="about-answer__q px" data-decode>{about.answer.question}</h2>
+          <p class="about-answer__text"><Linked text={about.answer.text} links={about.answer.links} /></p>
+          {about.mission.length > 0 && (
+            <div class="about-section">
+              <h2 class="about-answer__q px" data-decode>{about.missionTag}</h2>
+              {about.mission.map((p) => <p class="about-info__story">{p}</p>)}
+            </div>
+          )}
+          {about.story.length > 0 && (
+            <div class="about-section">
+              <h2 class="about-answer__q px" data-decode>{about.historyHeading}</h2>
+              {about.story.map((p) => <p class="about-info__story">{p}</p>)}
+            </div>
+          )}
+          <div class="mfaq__list about-answer__faq">
+            {about.faq.map((f) => (
+              <details class="mfaq__item">
+                <summary class="mfaq__q"><span class="px">{f.q}</span><PixelIcon name="plus" class="mfaq__icon" /></summary>
+                <div class="mfaq__a"><p>{f.a}</p></div>
+              </details>
+            ))}
+          </div>
+        </div>
+        <div class="about-info__team">
+          {/* F1: placeholder creators ("Creator 1/2") stay out of production; the block returns once real names exist. */}
+          {(creatorsReady || showPending) && <div>
+            <h2 class="tag about-info__tag px">{about.teamTag}</h2>
+            <p class="about__founders">{foundersIntro}</p>
+            <div class="about__rows" role="list">
+              {creators.map((c) => (
+                <div class="about__row about__row--creator" role="listitem">
+                  <div class="about__avatar">{c.avatar ? <img src={c.avatar.src} alt="" width="64" height="64" loading="lazy" /> : <Icon />}</div>
+                  <div class="about__cell-name"><div class="px">{c.name}</div>{c.role && <div class="about__dim">{c.role}</div>}</div>
+                  <div class="about__cell-bio">
+                    {c.bio?.length ? c.bio.map((p) => <p>{p}</p>) : showPending ? <p class="draft-note">Bio pending: written by the creator.</p> : null}
+                    {c.experience?.length ? (
+                      <>
+                        <p class="about__dim">His experience includes:</p>
+                        <ul class="about__exp" role="list">{c.experience.map((g) => <li>{g}</li>)}</ul>
+                      </>
+                    ) : null}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>}
+          {socials.length > 0 && (
+            <div>
+              <div class="tag about-info__tag px">{about.socialsTag}</div>
+              <ul class="about__socials" role="list">
+                {socials.map((x) => <li><a class="text-link px" href={x.url} rel="noopener" target="_blank"><PixelIcon name={x.icon} /><span>{x.name}</span></a></li>)}
+              </ul>
+            </div>
+          )}
+        </div>
+        <div class="about-info__lines" aria-hidden="true">
+          <div class="about-info__line is-wide"></div>
+          <div class="about-info__line is-wide"></div>
+          <div class="about-info__line"></div>
+          <div class="about-info__line"></div>
+          <div class="about-info__line"></div>
+          <div class="about-info__line"></div>
+          <div class="about-info__line"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Page>
+
+<script>
+  import { boot } from "../scripts/entries/common";
+  import { initInner } from "../scripts/entries/inner";
+  boot([initInner]);
+</script>

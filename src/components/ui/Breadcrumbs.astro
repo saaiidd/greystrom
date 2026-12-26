@@ -1,0 +1,15 @@
+---
+// Visible breadcrumb trail (U3, 2026-11-11), built from the URL hierarchy by crumbsFor() in src/lib/seo.ts, the same
+// list the BreadcrumbList JSON-LD uses (S1). It shows the ancestors only: the current page is the H1 right below,
+// so repeating its name here would say the same thing twice.
+import { crumbsFor } from "../../lib/seo";
+const { path = Astro.url.pathname, class: cls = "" } = Astro.props as { path?: string; class?: string };
+const trail = crumbsFor(path).slice(0, -1);
+---
+{trail.length > 0 && (
+  <nav class:list={["crumbs px", cls]} aria-label="Breadcrumb">
+    <ol role="list">
+      {trail.map((c) => <li><a href={c.href}>{c.name}</a></li>)}
+    </ol>
+  </nav>
+)}

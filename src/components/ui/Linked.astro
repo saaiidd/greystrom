@@ -1,0 +1,8 @@
+---
+// Renders text with internal links on words it already contains (src/lib/links.ts). Same words, same markup
+// otherwise: plain strings come out as text, linked phrases as <a class="inline-link">.
+import { linkify, type InlineLink } from "../../lib/links";
+const { text, links = [] } = Astro.props as { text: string; links?: InlineLink[] };
+const parts = linkify(text, links);
+---
+{parts.map((p) => (typeof p === "string" ? p : <a class="inline-link" href={p.href}>{p.text}</a>))}

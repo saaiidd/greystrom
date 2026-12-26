@@ -1,0 +1,27 @@
+@layer base {
+  /* Same viewport-driven root as the reference so sizes compare 1:1 in this test. It breaks browser zoom, so replace it before launch (04 section 9.3). */
+  html { font-size: min(max(14px, 100vw / 23.4375), 18px); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  @media (max-width:767px) { body { font-size: .875rem; } }
+  /* Floor 13.333px (owner, 2026-11-10: text too small). The height term alone dropped the root to 9.7px in a 1366x657
+     laptop window; 13.333px is exactly the 1440x900 reference size, so the reference QA width is unchanged. */
+  @media (min-width:768px) { html { font-size: max(13.333px, min(max(15px, 100vw / 120), 100vh / 67.5)); } }
+  body { background: var(--c-bg); color: var(--c-fg); font-family: var(--ff-body); font-weight: 500; line-height: 100%; letter-spacing: -.04em; overflow-x: clip; }
+  .page-about, .page-legal, .page-store, .page-product { background-color: var(--c-bg-inner); }
+  html.lenis, html.lenis body { height: auto; }
+  /* Never scroll sideways, whatever a fixed or transformed element does (clip keeps sticky sections working, unlike hidden). */
+  html { overflow-x: clip; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-stopped { overflow: clip; }
+  :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* Readable floor (owner, 2026-11-10: "fonts look extra small"). Running text never renders under 15px (16px for long
+   paragraphs) whatever the window size; max() keeps the designed size wherever it is already larger. Checked by
+   tools/checks/small-text.mjs. Pixel-font labels keep their own multiples of 8px and are not listed here. */
+@layer utilities {
+  .feat__points li, .mreq__note { font-size: max(15px, .95rem); }
+  .mcard__line, .pcard__sum, .gcard__sum, .step__body, .tier__sum, .tier__list li, .mver__item li, .mfeat__list li, .mfeat__table tbody th { font-size: max(15px, 1rem); }
+  .mfeat__text p, .mfaq__a p, .mreq__val, .legal__text p, .legal__text li, .about-info__story, .about__founders, .about__cell-bio p { font-size: max(16px, 1.05rem); }
+  .mplan__text p, .phead__intro { font-size: max(16px, 1.15rem); }
+}

@@ -1,0 +1,40 @@
+---
+import type { GalleryItem } from "../../data/types";
+import { thumbSet } from "../../lib/media";
+// Tiles get 640/960 thumbnails (+1280 for dense screens); the lightbox loads the full image on demand.
+// SIZES is derived from the grid CSS (mod.css: repeat(auto-fit, minmax(22rem, 1fr)), gap 1.35rem, inside .mod-pad:
+// 3rem side padding from 48rem, 1rem below, max 120rem). n columns fit once the content width reaches
+// n * 22rem + (n - 1) * 1.35rem, i.e. at 51.35rem (2), 74.7rem (3) and 98.05rem (4) of window width; a tile is
+// (content - gaps) / n. (Edge review round 2: the old "25vw / 33vw / 100vw" claimed 4 columns at 1440 px, where there are 3.)
+const SIZES = [
+  "(min-width: 98.05rem) calc((min(100vw, 120rem) - 6rem - 4.05rem) / 4)",
+  "(min-width: 74.7rem) calc((100vw - 6rem - 2.7rem) / 3)",
+  "(min-width: 51.35rem) calc((100vw - 6rem - 1.35rem) / 2)",
+  "(min-width: 48rem) calc(100vw - 6rem)",
+  "calc(100vw - 2rem)",
+].join(", ");
+const { items } = Astro.props as { items: GalleryItem[] };
+---
+<section class="mgal" aria-label="Screenshots">
+  <div class="mod-pad">
+    <div class="mgal__body">
+      <ul class="mgal__list" data-tiles>
+        {items.map((item, i) => {
+          const image = item.kind === "image" ? item.image : item.after;
+          const set = thumbSet(image);
+          return (
+            <li class="mgal__tile" data-tile>
+              <picture>
+                {set && <source type="image/avif" srcset={set.avif} sizes={SIZES} />}
+                {set && <source type="image/webp" srcset={set.webp} sizes={SIZES} />}
+                <img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
+              </picture>
+              {item.kind === "compare" && <span class="mod-label" aria-hidden="true">After</span>}
+              <button type="button" class="mgal__hit" data-lb-open={i} aria-label={`Open ${image.alt}`}></button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </div>
+</section>

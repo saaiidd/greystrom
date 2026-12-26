@@ -1,0 +1,18 @@
+---
+// The 13x13 Greystrom pixel icon. `assemble` adds one span per pixel for the loader's pixel-by-pixel build.
+import { iconCells, pathsByColour } from "../../data/logo";
+const { class: cls = "", assemble = false, label } = Astro.props;
+const cells = iconCells();
+// Assembly order: frame first (clockwise from top-left), then the G, then the silver details.
+const order = (x: number, y: number, c: string) => (c === "#eef2f7" ? 1000 : (x === 0 || y === 0 || x === 12 || y === 12) ? (y === 0 ? x : x === 12 ? 12 + y : y === 12 ? 36 - x : 48 - y) : 100 + y * 13 + x);
+const sorted = [...cells].sort((a, b) => order(a.x, a.y, a.c) - order(b.x, b.y, b.c));
+---
+{assemble ? (
+  <span class:list={["gicon gicon--assemble", cls]} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : "true"}>
+    {sorted.map((p, i) => <i style={`--x:${p.x};--y:${p.y};--c:${p.c};--n:${i}`}></i>)}
+  </span>
+) : (
+  <svg class:list={["gicon", cls]} viewBox="0 0 13 13" shape-rendering="crispEdges" role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : "true"} focusable="false">
+    {pathsByColour(cells).map((p) => <path fill={p.fill} d={p.d} />)}
+  </svg>
+)}

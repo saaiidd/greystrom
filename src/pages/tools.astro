@@ -1,0 +1,25 @@
+---
+// /tools (spec 6.7): one section. No tool names, no download, no price.
+import Page from "../layouts/Page.astro";
+import { toolsPage as t } from "../data/pages";
+import { pageTitle } from "../lib/seo";
+import PixelIcon from "../components/ui/PixelIcon.astro";
+import "../styles/sections/about.css";
+import "../styles/sections/pages.css";
+---
+<Page title={pageTitle(t.seoTitle)} description={t.seoDescription} page="about">
+  <section class="simple">
+    <div class="simple__wrap">
+      <div class="tag px">{t.eyebrow}</div>
+      <PixelIcon name="cog" class="simple__icon" />
+      <h1 class="simple__title px" data-decode>{t.heading}</h1>
+      <p class="simple__line px">{t.line}<span class="badge__cursor" aria-hidden="true"></span></p>
+    </div>
+  </section>
+</Page>
+
+<script>
+  import { boot } from "../scripts/entries/common";
+  import { initInner } from "../scripts/entries/inner";
+  boot([initInner]);
+</script>

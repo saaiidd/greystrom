@@ -1,0 +1,57 @@
+---
+// /devlog (spec 6.5): newest first, filter chips by mod. Chips are links to #mod anchors, so they work with JS off
+// (CSS :target filtering); with JS the chips toggle without jumping.
+import { getCollection } from "astro:content";
+import Page from "../../layouts/Page.astro";
+import PostCard from "../../components/ui/PostCard.astro";
+import { devlogPage as d } from "../../data/pages";
+import { pageTitle, blogLd } from "../../lib/seo";
+import "../../styles/sections/pages.css";
+const posts = (await getCollection("devlog")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const tags = Object.keys(d.tagLabels);
+// Edge review round 2: a filter that would show 0 posts is not shown; it appears by itself with its first post.
+const chipTags = tags.filter((t) => posts.some((p) => p.data.mod === t));
+const ld = blogLd({ title: `Greystrom ${d.eyebrow}`, description: d.seoDescription, posts: posts.map((x) => ({ title: x.data.title, slug: x.id, date: x.data.date })) });
+---
+<Page title={pageTitle(d.seoTitle)} description={d.seoDescription} page="devlog" jsonLd={ld}>
+  <section class="phead">
+    <div class="sect__wrap">
+      <div class="tag px">{d.eyebrow}</div>
+      <h1 class="phead__title px" data-decode>{d.heading}</h1>
+    </div>
+  </section>
+  <section class="dlog" data-dlog>
+    <div class="sect__wrap">
+      {tags.map((t) => <span id={`f-${t}`} class="dlog__anchor" aria-hidden="true" data-empty={posts.some((p) => p.data.mod === t) ? undefined : ""}></span>)}
+      <nav class="chips" aria-label="Filter posts by mod" data-hash-filter>
+        <a class="chip px is-on" href="#all" data-chip="all" aria-current="true">{d.all}</a>
+        {chipTags.map((t) => <a class="chip px" href={`#f-${t}`} data-chip={t}>{d.tagLabels[t]} <span class="chip__n">{posts.filter((p) => p.data.mod === t).length}</span></a>)}
+      </nav>
+      <ul class="posts__grid dlog__list" role="list">
+        {posts.map((p) => <li data-mod={p.data.mod}><PostCard post={p} /></li>)}
+      </ul>
+      <p class="dlog__empty px" data-dlog-empty hidden>No posts for this mod yet.</p>
+    </div>
+  </section>
+</Page>
+
+<script>
+  import { boot } from "../../scripts/entries/common";
+  import { initInner } from "../../scripts/entries/inner";
+  function chips() {
+    const chips = [...document.querySelectorAll<HTMLAnchorElement>("[data-chip]")];
+    const items = [...document.querySelectorAll<HTMLElement>(".dlog__list > li")];
+    const empty = document.querySelector<HTMLElement>("[data-dlog-empty]")!;
+    document.documentElement.classList.add("dlog-js");
+    const set = (tag: string) => {
+      chips.forEach((c) => { const on = c.dataset.chip === tag; c.classList.toggle("is-on", on); if (on) c.setAttribute("aria-current", "true"); else c.removeAttribute("aria-current"); });
+      let shown = 0;
+      items.forEach((li) => { const on = tag === "all" || li.dataset.mod === tag; li.hidden = !on; if (on) shown++; });
+      empty.hidden = shown > 0;
+    };
+    chips.forEach((c) => c.addEventListener("click", (e) => { e.preventDefault(); set(c.dataset.chip!); history.replaceState(null, "", c.dataset.chip === "all" ? location.pathname : `#f-${c.dataset.chip}`); }));
+    const h = location.hash.replace("#f-", "");
+    if (chips.some((c) => c.dataset.chip === h)) set(h);
+  }
+  boot([initInner, chips]);
+</script>

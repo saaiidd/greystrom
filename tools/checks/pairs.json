@@ -1,0 +1,18 @@
+{
+  "reference": "http://127.0.0.1:4321/",
+  "rebuild": "http://127.0.0.1:4600/",
+  "referenceSettle": 2500,
+  "rebuildSettle": 2500,
+  "pointerState": "cursor-(hover|text)",
+  "pairs": [
+    { "name": "nav link", "ref": ".nav__menu > a[data-nav-link]", "ours": ".nav__menu .nav__links > a[data-nav-link]", "top": true },
+    { "name": "mods trigger", "ref": "[data-mods-toggle]", "ours": "[data-mods-toggle]", "top": true },
+    { "name": "hero mod row", "ref": ".mod-row", "ours": ".mod-row", "top": true },
+    { "name": "hero mod cell back", "ref": ".mod-row .mod-cell__back", "ours": ".mod-row .mod-cell__back", "top": true },
+    { "name": "featured primary button", "ref": ".feat__btn.is-primary", "ours": ".feat__btn.is-primary" },
+    { "name": "links row", "ref": ".links__row", "ours": ".links__row" },
+    { "name": "footer column link", "ref": ".footer__left a", "ours": ".footer__left a" },
+    { "name": "footer legal link", "ref": ".footer__bar a", "ours": ".footer__bar a" },
+    { "name": "footer social", "ref": ".footer__socials a", "ours": ".footer__socials a" }
+  ]
+}

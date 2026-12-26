@@ -1,0 +1,46 @@
+---
+// Home "statement" (spec 6.1 step 3), on the rebuild's ArtDirection motion: a sticky block whose beats light up
+// word by word, then the block scales out to reveal the tile grid. Tiles are owner-screenshot slots.
+import { home } from "../data/pages";
+import Pending from "./ui/Pending.astro";
+import { variantSet } from "../lib/media";
+import Shot from "./ui/Shot.astro";
+import type { Img } from "../data/types";
+const { statement } = home;
+const tiles = Array.from({ length: 6 }, (_, i) => statement.tiles[i]);
+const main = statement.main;
+const [t1, t2, t3, t4, t5, t6] = tiles;
+// Owner screenshots as AVIF/WebP (each tile is a full screen before the block scales out).
+const pic = (img: Img) => ({ img, set: variantSet(img) });
+---
+{/* Tiles are 100vw x 100vh, so scaling the block to .5 reveals the grid around the main tile. */}
+<section id="statement" class="art" aria-label={statement.tag}>
+  <div class="art__sticky">
+    <div class="art__block" data-art-block>
+      <div class="art__row">
+        {[t1, t2].map((img) => <div class="art__tile" data-art-tile>{img ? <Shot {...pic(img)} /> : <Pending what="Statement grid screenshot" />}</div>)}
+      </div>
+      <div class="art__row">
+        <div class="art__tile" data-art-tile>{t3 ? <Shot {...pic(t3)} /> : <Pending what="Statement grid screenshot" />}</div>
+        <div class="art__center">
+          <div class="art__text">
+            <h2 class="sr-only">{statement.beats.join(" ")}</h2>
+            {statement.beats.map((beat) => (
+              <div class="art__beats" aria-hidden="true"><p class="art__beat" data-art-text>{beat}</p></div>
+            ))}
+          </div>
+          <div class="art__tile" data-art-main>
+            {main.length
+              ? main.map((img) => <div class="art__layer"><Shot {...pic(img)} /></div>)
+              : <div class="art__layer"><Pending what="Statement centre screenshots (one per beat)" /></div>}
+            <div class="art__vignette"></div>
+          </div>
+        </div>
+        <div class="art__tile" data-art-tile>{t4 ? <Shot {...pic(t4)} /> : <Pending what="Statement grid screenshot" />}</div>
+      </div>
+      <div class="art__row">
+        {[t5, t6].map((img) => <div class="art__tile" data-art-tile>{img ? <Shot {...pic(img)} /> : <Pending what="Statement grid screenshot" />}</div>)}
+      </div>
+    </div>
+  </div>
+</section>

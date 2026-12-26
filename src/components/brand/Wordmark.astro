@@ -1,0 +1,14 @@
+---
+// The dithered GREYSTROM wordmark, one inline SVG per letter so letters can animate on their own.
+// Pixels and colours come from src/data/logo.ts (same as the master logo files).
+import { WORD, wordmarkLetter, pathsByColour } from "../../data/logo";
+const { maskClass = "wordmark__mask", letterClass = "wordmark__letter", letterAttr = true } = Astro.props;
+const letters = [...WORD].map((ch, i) => ({ ch, paths: pathsByColour(wordmarkLetter(ch, i)) }));
+---
+{letters.map(({ paths }) => (
+  <span class={maskClass}>
+    <svg class={letterClass} data-letter={letterAttr ? "" : undefined} viewBox="0 0 5 7" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+      {paths.map((p) => <path fill={p.fill} d={p.d} />)}
+    </svg>
+  </span>
+))}

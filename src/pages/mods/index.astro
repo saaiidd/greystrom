@@ -1,0 +1,31 @@
+---
+// /mods (spec 6.2): a short intro, then the 3 mod cards from data.
+import Page from "../../layouts/Page.astro";
+import { modsPage as p } from "../../data/pages";
+import { mods, singleMod } from "../../data/mods";
+import { pageTitle, modsCollectionLd } from "../../lib/seo";
+import ModCard from "../../components/ui/ModCard.astro";
+import "../../styles/sections/pages.css";
+// One mod: an overview of one card has no use, so /mods/ forwards to the mod page.
+if (singleMod) return Astro.redirect(`/mods/${singleMod.slug}/`);
+---
+<Page title={pageTitle(p.seoTitle)} description={p.seoDescription} page="mods" jsonLd={modsCollectionLd({ title: p.heading, description: p.seoDescription, mods })}>
+  <section class="phead">
+    <div class="sect__wrap">
+      <div class="tag px">{p.eyebrow}</div>
+      <h1 class="phead__title px" data-decode>{p.heading}</h1>
+      <p class="phead__intro">{p.intro}</p>
+    </div>
+  </section>
+  <section class="projects projects--page" aria-label="All mods">
+    <div class="sect__wrap">
+      <ul class="projects__grid" role="list">{mods.map((m) => <li><ModCard mod={m} /></li>)}</ul>
+    </div>
+  </section>
+</Page>
+
+<script>
+  import { boot } from "../../scripts/entries/common";
+  import { initInner } from "../../scripts/entries/inner";
+  boot([initInner]);
+</script>

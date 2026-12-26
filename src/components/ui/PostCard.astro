@@ -1,0 +1,16 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { devlogPage } from "../../data/pages";
+const { post: p } = Astro.props as { post: CollectionEntry<"devlog"> };
+const date = p.data.date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+---
+{/* Owner 2026-11-12: a post without a cover shows no image box (an empty panel read as a missing image and pushed the
+    title down); the card leads with its label, date and title. A real cover (A11, optional) shows as before. */}
+<a class:list={["pcard", { "pcard--text": !p.data.cover }]} href={`/devlog/${p.id}/`} data-mod={p.data.mod}>
+  {p.data.cover && (
+    <span class="pcard__img"><img src={p.data.cover} alt="" loading="lazy" decoding="async" /></span>
+  )}
+  <span class="pcard__meta px"><span>{devlogPage.tagLabels[p.data.mod]}</span><time datetime={p.data.date.toISOString().slice(0, 10)}>{date}</time></span>
+  <span class="pcard__title px">{p.data.title}</span>
+  <span class="pcard__sum">{p.data.summary}</span>
+</a>

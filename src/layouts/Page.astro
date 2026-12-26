@@ -1,0 +1,25 @@
+---
+import Base from "./Base.astro";
+import Loader from "../components/Loader.astro";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import Consent from "../components/Consent.astro";
+import { site } from "../data/site";
+import { breadcrumbLd } from "../lib/seo";
+// `crumb`: the page's own name in the breadcrumb (a guide or post title); sections and mods are named from data.
+const { title, description, page = "inner", image, jsonLd, noindex, ogType, crumb } = Astro.props;
+// S1: every page below Home carries a BreadcrumbList built from its URL.
+const crumbs = breadcrumbLd(Astro.url.pathname, crumb);
+const ld = [...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []), ...(crumbs ? [crumbs] : [])];
+---
+<Base title={title} description={description} page={page} image={image} jsonLd={ld.length ? ld : undefined} noindex={noindex} ogType={ogType}>
+  <slot name="head" slot="head" />
+  <Loader page={page} />
+  <div class="site">
+    <Nav />
+    <main id="main"><slot /></main>
+    <Footer />
+  </div>
+  {site.consentEnabled && <Consent />}
+  <slot name="after" />
+</Base>

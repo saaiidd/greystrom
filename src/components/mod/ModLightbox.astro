@@ -1,0 +1,55 @@
+---
+import type { GalleryItem } from "../../data/types";
+const { items } = Astro.props as { items: GalleryItem[] };
+const pad = (n: number) => String(n).padStart(2, "0");
+---
+<dialog class="lb" data-lb aria-modal="true" aria-label="Screenshot viewer">
+  <div class="lb__viewport">
+    <div class="lb__track" data-lb-track>
+      {items.map((item) => (
+        <div class:list={["lb__slide", { "is-cmp": item.kind === "compare" }]} data-lb-slide>
+          <div class="lb__frame">
+            {item.kind === "image" ? (
+              <img data-src={item.image.src} alt={item.image.alt} data-full />
+            ) : (
+              <div class="cmp is-hold" data-cmp data-cursor-hit>
+                <img data-src={item.after.src} alt={item.after.alt} data-full />
+                <span class="mod-label" aria-hidden="true">After</span>
+                <div class="cmp__before" aria-hidden="true">
+                  <img data-cmp-src={item.before.src} alt="" />
+                  <span class="mod-label mod-label--left">Before</span>
+                </div>
+                <div class="cmp__line" data-cmp-handle role="slider" tabindex="0" aria-label="Compare original and modded" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                  <span class="cmp__gripfix" aria-hidden="true">
+                    <span class="cmp__grip"><svg viewBox="0 0 24 24"><path d="M6 7.6v8.8L1.2 12Z"></path><path d="M18 7.6v8.8l4.8-4.4Z"></path></svg></span>
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+  <p class="sr-only" aria-live="polite" data-lb-status></p>
+  <div class="lb__count" aria-hidden="true"><div><span data-lb-current>01</span> <span class="lb__sep">/</span> <span data-lb-total>{pad(items.length)}</span></div></div>
+  <div class="lb__controls">
+    <div class="lb__actions">
+      <button type="button" class="lb__download" data-lb-download>
+        <span class="lb__icon"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3.3v10m0 0 4.2-4.2M10 13.3 5.8 9.1" stroke="currentColor" stroke-width="1.67" stroke-linecap="square"></path><path d="M3.3 16.7h13.4" stroke="currentColor" stroke-width="1.67"></path></svg></span>
+        <span class="lb__label">Download</span>
+      </button>
+      <button type="button" class="lb__close" data-lb-close aria-label="Close viewer">
+        <span class="lb__icon"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5.6 5.6 8.8 8.8m0-8.8-8.8 8.8" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"></path></svg></span>
+      </button>
+    </div>
+    <div class="lb__arrows">
+      <button type="button" class="lb__arrow" data-lb-prev aria-label="Previous screenshot">
+        <span class="lb__icon"><svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M16.5 5.5 8 14l8.5 8.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+      </button>
+      <button type="button" class="lb__arrow" data-lb-next aria-label="Next screenshot">
+        <span class="lb__icon"><svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M11.5 5.5 20 14l-8.5 8.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+      </button>
+    </div>
+  </div>
+</dialog>

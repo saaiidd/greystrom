@@ -1,0 +1,22 @@
+---
+// Before/after slider for an owner-captured matched pair. Uses the rebuild's [data-cmp] mechanics
+// (scripts/features/mod-compare.ts): drag, touch, and arrow keys on the handle. Images are never filtered.
+import type { Compare } from "../../data/types";
+const { pair, eager = false } = Astro.props as { pair: Compare; eager?: boolean };
+---
+<figure class="cmp-wrap">
+  <div class="cmp is-hold is-inline" data-cmp data-cursor-hit>
+    <img data-full src={pair.after.src} alt={pair.after.alt} width={pair.after.width} height={pair.after.height} loading={eager ? "eager" : "lazy"} decoding="async" />
+    <div class="cmp__before" aria-hidden="true">
+      <img data-cmp-src={pair.before.src} alt="" width={pair.before.width} height={pair.before.height} />
+    </div>
+    <span class="cmp__tag cmp__tag--before px" aria-hidden="true">Before</span>
+    <span class="cmp__tag cmp__tag--after px" aria-hidden="true">After</span>
+    <div class="cmp__line" data-cmp-handle role="slider" tabindex="0" aria-label={`Compare before and after: ${pair.caption}`} aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+      <span class="cmp__gripfix" aria-hidden="true">
+        <span class="cmp__grip"><svg viewBox="0 0 12 6" shape-rendering="crispEdges"><path d="M2 0h1v6H2zM1 1h1v4H1zM0 2h1v2H0zM9 0h1v6H9zM10 1h1v4h-1zM11 2h1v2h-1z"></path></svg></span>
+      </span>
+    </div>
+  </div>
+  {pair.caption && <figcaption class="cmp-cap">{pair.caption}</figcaption>}
+</figure>

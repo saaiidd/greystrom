@@ -1,0 +1,10 @@
+---
+// Mod status without hue (spec 3.2): solid silver = released, outline + blinking pixel cursor = in development,
+// dithered = planned. The text always says the state too.
+import type { Mod } from "../../data/types";
+import { badgeText } from "../../data/mods";
+const { mod, class: cls = "" } = Astro.props as { mod: Mod; class?: string };
+---
+<span class:list={["badge", `badge--${mod.status}`, cls]} data-pixel-in>
+  <span class="badge__text">{badgeText(mod)}</span>{mod.status === "in-development" && <span class="badge__cursor" aria-hidden="true"></span>}
+</span>

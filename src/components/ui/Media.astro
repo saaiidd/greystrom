@@ -1,0 +1,29 @@
+---
+// An owner image when there is one, else a Pending panel. Screenshots are never tinted, filtered or pixelated.
+// Images with `variants` are served as AVIF/WebP via srcset (spec 6.1, 10).
+import type { Img } from "../../data/types";
+import { variantSet, fullSet } from "../../lib/media";
+import Pending from "./Pending.astro";
+// `thumbs`: slots narrower than the screen (cards, feature images) with a measured `sizes` offer every exported width,
+// 640/960 thumbnails included. Full-bleed images keep variantSet: they are cropped to cover tall phone screens.
+const { image, what = "", class: cls = "", loading = "lazy", priority = false, sizes = "100vw", thumbs = false } = Astro.props as {
+  image?: Img; what?: string; class?: string; loading?: "lazy" | "eager"; priority?: boolean; sizes?: string; thumbs?: boolean;
+};
+const set = image ? (thumbs ? fullSet(image) : variantSet(image)) : undefined;
+const pos = image?.focus ? `object-position:${image.focus}` : undefined;
+---
+{image ? (
+  set ? (
+    <picture class:list={["media-pic", cls]}>
+      <source type="image/avif" srcset={set.avif} sizes={sizes} />
+      <source type="image/webp" srcset={set.webp} sizes={sizes} />
+      <img class="media-img" style={pos} src={image.src} alt={image.alt} width={image.width} height={image.height}
+        loading={priority ? "eager" : loading} decoding="async" fetchpriority={priority ? "high" : undefined} />
+    </picture>
+  ) : (
+    <img class:list={["media-img", cls]} style={pos} src={image.src} alt={image.alt} width={image.width} height={image.height}
+      loading={priority ? "eager" : loading} decoding="async" fetchpriority={priority ? "high" : undefined} />
+  )
+) : (
+  <Pending what={what} class={cls} />
+)}

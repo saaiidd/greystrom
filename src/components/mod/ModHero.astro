@@ -1,0 +1,41 @@
+---
+// Mod page hero (spec 6.3), on the rebuild's ModHero layout: key image, pixel title, status badge, Download.
+// A mod without a key image shows the neutral pending panel (never images that aren't the real mod).
+import type { Mod } from "../../data/types";
+import Badge from "../ui/Badge.astro";
+import Media from "../ui/Media.astro";
+import { MOD_HERO_SIZES } from "../../lib/media";
+import Breadcrumbs from "../ui/Breadcrumbs.astro";
+import { longDate } from "../../lib/dates";
+const { mod } = Astro.props as { mod: Mod };
+const released = mod.status === "released";
+const planned = mod.status === "planned";
+// Round 2 B1 (draft): a facts line under the button, every value from data: platform, the Game and Mode
+// requirements, the download size. E.g. "PC · GTA V Enhanced 1.0.1158 · Story Mode · 3.2 GB".
+const req = (label: string) => mod.requirements.find((r) => r.label === label)?.value;
+const facts = released ? [mod.platform, req("Game"), req("Mode")?.replace(/ only$/, ""), mod.download?.size].filter(Boolean) as string[] : [];
+---
+<section class:list={["mhero", `mhero--${mod.status}`]}>
+  <div class="mhero__media">
+    {/* Owner 2026-11-12: no "Classified" bars for planned mods; the neutral pending panel until a key image exists. */}
+    <Media image={mod.heroImage ?? mod.keyImage} what={`${mod.shortName} key screenshot`} class="mhero__poster" priority sizes={MOD_HERO_SIZES} />
+    <div class="mhero__fade" aria-hidden="true"></div>
+    <div class="mhero__inner mod-pad">
+      <div class="mhero__lockup">
+        <Breadcrumbs class="mhero__crumbs" />
+        <div class="mhero__eyebrow"><Badge mod={mod} /></div>
+        <h1 class="mhero__title px" data-decode>{mod.name}</h1>
+        <div class="mhero__actions">
+          {released && mod.download ? (
+            <a class="mhero__dl" href={mod.download.url} rel="noopener" target="_blank" data-glitch><span>Download</span><span aria-hidden="true">→</span></a>
+          ) : (
+            <a class="mhero__dl is-ghost" href="#follow" data-glitch><span>{planned ? "Follow" : "Follow development"}</span><span aria-hidden="true">→</span></a>
+          )}
+        </div>
+        {facts.length > 0 && <ul class="mhero__facts px" role="list">{facts.map((x) => <li>{x}</li>)}</ul>}
+        {/* F4: the date this page's content last changed (`updated` in src/data/mods.ts, from git history). */}
+        {mod.updated && <p class="mhero__updated px">Last updated <time datetime={mod.updated}>{longDate(mod.updated)}</time></p>}
+      </div>
+    </div>
+  </div>
+</section>

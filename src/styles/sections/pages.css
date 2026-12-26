@@ -1,0 +1,304 @@
+@layer sections {
+  /* ---------- Greystrom type on the rebuild's inner-page components ---------- */
+  .mhero__title { font-family: var(--ff-pixel); font-weight: 400; font-size: var(--px-32); line-height: 1.25; letter-spacing: .0625em; text-transform: uppercase; color: var(--c-fg); max-width: 22ch; text-wrap: balance; }
+  @media (min-width:768px) { .mhero__title { font-size: var(--px-48); } }
+  @media (min-width:1440px) { .mhero__title { font-size: var(--px-64); } }
+  /* The rebuild's eyebrow was a white label box; ours holds the status badge, which brings its own look.
+     Left white, the outline "In development" badge was light text on white (owner 2026-11-10). */
+  .mhero__eyebrow { margin-bottom: 16px; padding: 0; background: none; color: inherit; -webkit-text-stroke: 0; }
+  .mhero__dl { height: auto; padding: 14px 22px; border-radius: 0; font-family: var(--ff-pixel); font-size: var(--px-16); font-weight: 400; letter-spacing: .125em; text-transform: uppercase; background: var(--c-btn); border-color: var(--c-btn); color: var(--c-on-btn); backdrop-filter: none; }
+  .mhero__dl:hover { background: var(--c-btn-hover) !important; border-color: var(--c-btn-hover) !important; }
+  .mhero__dl.is-ghost { background: rgba(13,16,20,.4); border: 2px solid var(--c-steel); color: var(--c-fg); backdrop-filter: blur(14px); }
+  .mhero__dl.is-ghost:hover { background: rgba(195,204,214,.14) !important; }
+  .mhero__media { min-height: clamp(26rem, 70vh, 48rem); }
+  .mhero__media .pending, .mhero__media .media-pic { position: absolute; inset: 0; }
+  .mhero--planned .mhero__media { min-height: clamp(22rem, 56vh, 36rem); }
+  /* Redaction bars fill the empty space above the title block, never behind the badge or title. */
+  .mhero--planned .mhero__media { background: var(--c-bg) var(--dither-lo) 0 0 / 4px 4px; }
+  .legal__title { font-family: var(--ff-pixel); font-size: var(--px-32); line-height: 1.25; letter-spacing: .0625em; }
+  @media (min-width:768px) { .legal__title { font-size: var(--px-48); } }
+  @media (min-width:1200px) { .legal__title { font-size: var(--px-64); } }
+  .legal__head { gap: 16px; margin-bottom: 5rem; }
+  .legal__text h2, .legal__text h3 { font-family: var(--ff-pixel); font-weight: 400; font-size: var(--px-24); line-height: 1.33; letter-spacing: .0625em; text-transform: uppercase; color: var(--c-fg); }
+  .legal__text h3 { font-size: var(--px-16); }
+  .legal__text { color: var(--c-fg-2); }
+  .legal__text strong { color: var(--c-fg); }
+  .legal__text a { color: var(--c-silver); text-decoration: underline; text-underline-offset: .18em; }
+  .legal__text code { font-family: var(--ff-mono); font-size: .9em; padding: 1px 5px; background: var(--c-fill-2); color: var(--c-fg); }
+  /* Long file names may break in running text on narrow phones; tables keep whole words and scroll sideways instead
+     (caught by tools/checks/baseline.mjs: breaking them squeezed the NVE settings table into 3-line cells). */
+  .legal__text :is(p, li) > code { overflow-wrap: anywhere; }
+  .legal__text blockquote { margin: 1.5em 0; padding: 16px 20px; border-left: 4px solid var(--c-steel-mid); background: var(--c-fill-1); }
+  .legal__text blockquote p:last-child { margin-bottom: 0; }
+  /* Wide tables scroll inside their own box on phones, never the page. */
+  .legal__text table { display: block; max-width: 100%; overflow-x: auto; margin: 1.5em 0; border-collapse: collapse; font-size: .95em; }
+  .legal__text th, .legal__text td { padding: 10px 12px; border-bottom: 1px solid var(--c-line-2); text-align: left; }
+  .legal__text th { font-family: var(--ff-pixel); font-weight: 400; font-size: var(--px-16); letter-spacing: .125em; text-transform: uppercase; color: var(--c-fg); }
+  /* Stacked tables (Edge review round 2): when the text column is narrower than a table's natural width, each row
+     becomes a block of "label  value" lines, the label taken from the column header (data-label, added at build by
+     src/lib/rehype-table-labels.mjs). 518 px = the NVE settings table's measured max-content width (2026-11-11);
+     wider tables would need their own measured value. The text column is min(48rem, 100vw - 2 * --gutter) and the
+     gutter is 1rem below 768 px, so it is narrower than 518 px exactly when the window is under 518 + 32 = 550 px.
+     (Not a container query: container-type adds layout containment to .legal__text, which stopped the first
+     heading's margin collapsing and moved a whole guide down 53 px; caught by the baseline.) */
+  @media (max-width: 549.98px) {
+    .legal__text table:has(td[data-label]) { display: block; overflow: visible; }
+    /* The header row's names are on every cell now (td::before), so the row itself goes (a visually hidden copy
+       still had a 295 px cell past the screen edge; caught by edges.mjs). */
+    .legal__text table:has(td[data-label]) thead { display: none; }
+    .legal__text table:has(td[data-label]) :is(tbody, tr, td) { display: block; }
+    .legal__text table:has(td[data-label]) tr { padding: 12px 0; border-bottom: 1px solid var(--c-line-2); }
+    .legal__text table:has(td[data-label]) td { padding: var(--s-1) 0; border: 0; }
+    .legal__text table:has(td[data-label]) td + td { margin-top: var(--s-3); }
+    .legal__text table:has(td[data-label]) td::before { content: attr(data-label); display: block; margin-bottom: 2px; font-family: var(--ff-pixel); font-size: var(--px-16); letter-spacing: .125em; text-transform: uppercase; color: var(--c-fg-3); }
+    .legal__text table:has(td[data-label]) td code { overflow-wrap: anywhere; }
+  }
+  .legal__note { border-left-color: var(--c-line-3); color: var(--c-fg-3); }
+  .article__meta { display: flex; gap: 24px; font-size: var(--px-16); color: var(--c-fg-3); }
+  .article__cover { width: 100%; margin-bottom: 2em; }
+  .guide__toc ol { display: flex; flex-wrap: wrap; justify-content: center; --tap-room-y: 8px; --tap-room-x: 24px; gap: var(--tap-room-y) var(--tap-room-x); margin-top: 16px; }
+  .guide__toc a { font-size: var(--px-16); color: var(--c-fg-3); }
+  .guide__toc a:hover { color: var(--c-silver); }
+  .guide__text h2 { scroll-margin-top: 6rem; }
+
+  /* About: pixel headings at multiples of 8 px (the rebuild used rem/clamp sizes). */
+  .about-hero__lead--px { font-size: var(--px-48); line-height: 1.17; letter-spacing: .0625em; }
+  .about-info__title { font-family: var(--ff-pixel); font-size: var(--px-32); line-height: 1.25; letter-spacing: .0625em; text-transform: uppercase; }
+  .about__cell-name .px { font-size: var(--px-16); }
+  .about__row--creator { grid-template-columns: 64px minmax(0, 1fr) minmax(0, 2fr); align-items: start; text-transform: none; }
+  .about__avatar { width: 64px; height: 64px; }
+  .about__avatar img, .about__avatar .gicon { width: 100%; height: 100%; }
+  .about__cell-bio p { font-size: 1rem; line-height: 1.5; color: var(--c-fg-2); }
+  .about__cell-bio p + p { margin-top: .75em; }
+  /* Owner 2026-11-12: the founders' intro line, the games list under a bio, and the mission block. */
+  .about__founders { max-width: 46rem; margin: 0 0 1.5rem; font-size: 1rem; line-height: 1.5; color: var(--c-fg-2); }
+  .about__exp { display: flex; flex-wrap: wrap; gap: 8px; margin: .6em 0 0; padding: 0; list-style: none; }
+  .about__exp li { padding: 4px 10px; border: 1px solid var(--c-line-2); font-size: .9rem; line-height: 1.4; color: var(--c-fg-2); }
+  /* Story and mission paragraphs (owner text 2026-11-12): body-text spacing; they inherited a 1rem (13.3 px) line height. */
+  .about-info__story { max-width: 46rem; line-height: 1.6; color: var(--c-fg-2); }
+  .about-info__story + .about-info__story { margin-top: .9em; }
+  /* Founder rows: avatar + name/role side by side, then the bio and games list across the full width underneath
+     (the shared .about__cell-name rule spans 3 columns, which pushed the bio into the 64 px avatar column). */
+  .about__row--creator .about__cell-name { grid-column: 2 / -1; align-self: center; }
+  .about__row--creator .about__cell-bio { grid-column: 1 / -1; max-width: 46rem; }
+  .about__socials { display: flex; flex-wrap: wrap; --tap-room-y: 12px; --tap-room-x: 28px; gap: var(--tap-room-y) var(--tap-room-x); }
+  /* Small phones: the statement's first-word indent would push "GREYSTROM" past the screen edge. */
+  @media (max-width:479px) { .about-info__indent { margin-left: 0; } }
+  @media (min-width:768px) { .about-hero__lead--px { font-size: var(--px-64); } .about-info__title { font-size: var(--px-48); } }
+  @media (max-width:767px) { .about__row--creator { grid-template-columns: 48px minmax(0, 1fr); } .about__row--creator .about__cell-bio { grid-column: 1 / -1; } .about__avatar { width: 48px; height: 48px; } }
+
+  /* GEO answer passages: one self-contained paragraph, quotable as is. */
+  .manswer { padding-top: 48px; }
+  .manswer__text, .about-answer__text { max-width: 62rem; font-size: clamp(18px, 1.35vw, 21px); line-height: 1.6; letter-spacing: -.01em; color: var(--c-fg-2); }
+  .manswer__text + .manswer__text { margin-top: 1em; }
+  /* The lead (like the reference site's opening statement): the one-sentence definition, larger and brighter. */
+  .manswer__lead { max-width: 52rem; font-size: clamp(22px, 1.9vw, 30px); line-height: 1.35; font-weight: 600; letter-spacing: -.02em; color: var(--c-fg); }
+  .about-answer { grid-column: 1 / -1; margin-top: 0; }
+  /* Owner 2026-11-12: one gap between the About sections (was the body flex gap plus 64 px, which left a hole). */
+  .about-section { margin-top: clamp(48px, 6vh, 72px); }
+  .about-section .about-info__story:first-of-type { margin-top: 0; }
+  .about-answer__q { margin-bottom: 24px; font-size: var(--px-32); line-height: 1.25; color: var(--c-fg); }
+  .about-answer__faq { margin-top: 40px; }
+
+  /* ---------- Page head ---------- */
+  .phead { padding: 160px 0 64px; }
+  .phead__title { font-size: var(--px-48); line-height: 1.17; color: var(--c-fg); max-width: 20ch; text-wrap: balance; }
+  .phead__intro { max-width: 46ch; margin-top: 24px; font-size: 1.15rem; line-height: 1.55; letter-spacing: -.01em; color: var(--c-fg-2); }
+  @media (min-width:1200px) { .phead__title { font-size: var(--px-64); } }
+  @media (max-width:767px) { .phead { padding: 112px 0 40px; } .phead__title { font-size: var(--px-32); } }
+  .projects--page { padding-top: 0; }
+
+  .tier__name { font-size: var(--px-24); line-height: 1.33; color: var(--c-fg); }
+  .tier__price { display: flex; align-items: baseline; gap: 8px; }
+  .tier__num { font-size: var(--px-64); color: var(--c-silver); letter-spacing: 0; }
+  .tier__per { font-size: var(--px-16); color: var(--c-fg-3); }
+  .tier__list { display: grid; gap: 12px; }
+  .tier__list li { display: flex; gap: 12px; align-items: flex-start; font-size: 1rem; line-height: 1.4; letter-spacing: -.01em; color: var(--c-fg); }
+  .tier__list .picon { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--c-silver); }
+
+  /* ---------- Steps ---------- */
+  .steps { padding: 96px 0 120px; }
+  .steps__list { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 24px; margin: 40px 0; counter-reset: s; }
+  .steps__list--compact { grid-template-columns: 1fr; gap: 16px; margin: 0; }
+  @media (max-width:991px) { .steps__list { grid-template-columns: 1fr 1fr; } }
+  @media (max-width:600px) { .steps__list { grid-template-columns: 1fr; } }
+  .step { display: flex; flex-direction: column; gap: 12px; padding: 24px; border: 1px solid var(--c-line-2); background: var(--c-surface-1); }
+  .steps__list--compact .step { flex-direction: row; align-items: baseline; gap: 16px; padding: 16px 20px; }
+  .step__num { font-size: var(--px-32); color: var(--c-steel-mid); }
+  .steps__list--compact .step__num { font-size: var(--px-16); }
+  .step__title { font-size: var(--px-16); line-height: 1.5; color: var(--c-fg); }
+  .step__body { font-size: 1rem; line-height: 1.5; letter-spacing: -.01em; color: var(--c-fg-2); }
+
+  /* ---------- Devlog index ---------- */
+  .dlog { padding: 0 0 120px; }
+  .dlog__anchor { position: fixed; top: 0; left: 0; width: 0; height: 0; }
+  .chips { display: flex; flex-wrap: wrap; --tap-room-y: 8px; --tap-room-x: 8px; gap: var(--tap-room-y) var(--tap-room-x); margin-bottom: 40px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border: 2px solid var(--c-line-3); font-size: var(--px-16); color: var(--c-fg-2); transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
+  .chip:hover { border-color: var(--c-steel); color: var(--c-fg); }
+  .chip.is-on { background: var(--c-silver); border-color: var(--c-silver); color: var(--c-on-btn); }
+  .chip__n { opacity: .6; }
+  /* No JS: chips are #anchors; :target filters the list. */
+  html:not(.dlog-js) .dlog:has(#f-ngt:target) .dlog__list > li:not([data-mod="ngt"]),
+  html:not(.dlog-js) .dlog:has(#f-brand:target) .dlog__list > li:not([data-mod="brand"]) { display: none; }
+  /* No JS: the targeted chip lights up instead of ALL, and the empty note shows for a mod with no posts. */
+  html:not(.dlog-js) .dlog:has(#f-ngt:target) .chip[data-chip="ngt"],
+  html:not(.dlog-js) .dlog:has(#f-brand:target) .chip[data-chip="brand"] { background: var(--c-silver); border-color: var(--c-silver); color: var(--c-on-btn); }
+  html:not(.dlog-js) .dlog:has(#f-ngt:target) .chip[data-chip="all"],
+  html:not(.dlog-js) .dlog:has(#f-brand:target) .chip[data-chip="all"] { background: none; border-color: var(--c-line-3); color: var(--c-fg-2); }
+  html:not(.dlog-js) .dlog:has(.dlog__anchor[data-empty]:target) .dlog__empty[hidden] { display: block; }
+  .dlog__empty { margin-top: 24px; font-size: var(--px-16); color: var(--c-fg-3); }
+
+  /* ---------- Guides ---------- */
+  .guides { padding: 0 0 120px; }
+  .guides__group + .guides__group { margin-top: 64px; }
+  .guides__mod { margin-bottom: 24px; font-size: var(--px-24); color: var(--c-fg); }
+  .guides__list { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 24px; }
+  @media (max-width:991px) { .guides__list { grid-template-columns: 1fr; } }
+  .gcard { display: flex; flex-direction: column; gap: 14px; height: 100%; padding: 28px; border: 1px solid var(--c-line-2); background: var(--c-surface-1); transition: border-color .25s ease, background-color .25s ease, transform .35s var(--ease-out); }
+  .gcard:hover { border-color: var(--c-line-3); background: var(--c-surface-2); transform: translateY(-3px); }
+  .gcard__icon { width: 27px; height: 27px; color: var(--c-silver); }
+  .gcard__title { font-size: var(--px-24); line-height: 1.33; color: var(--c-fg); }
+  .gcard__sum { font-size: 1rem; line-height: 1.5; letter-spacing: -.01em; color: var(--c-fg-3); }
+  .gcard__go { margin-top: auto; font-size: var(--px-16); color: var(--c-fg-2); }
+
+  /* ---------- Mod page sections ---------- */
+  .msec { padding: 96px 0 0; }
+  .msec__head { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 40px; }
+  .msec__head .tag { margin-bottom: 0; }
+  .msec__title { margin-bottom: 32px; font-size: var(--px-32); line-height: 1.25; color: var(--c-fg); }
+  .msec__head .msec__title { margin-bottom: 0; }
+  @media (min-width:1200px) { .msec__title { font-size: var(--px-48); } }
+  .mover { padding-top: 64px; }
+  .mover__body { max-width: 60rem; }
+  .mover__body p { margin-bottom: 1.1rem; font-size: clamp(18px, 1.5vw, 24px); line-height: 1.5; letter-spacing: -.015em; color: var(--c-fg-2); }
+  .mover__body p:first-child { color: var(--c-fg); }
+  .mover__formerly { margin-top: 24px; font-size: var(--px-16) !important; letter-spacing: .125em !important; color: var(--c-fg-3) !important; }
+  .mstats { margin-top: 64px; border-block: 1px solid var(--c-line-2); background: var(--c-surface-1); }
+  .mstats__list { display: flex; flex-wrap: wrap; }
+  .mstats__item { flex: 1 1 auto; padding: 24px 24px 24px 0; font-size: var(--px-16); line-height: 1.5; color: var(--c-fg); }
+  .mstats__item + .mstats__item { padding-left: 24px; border-left: 1px solid var(--c-line-2); }
+  @media (max-width:767px) { .mstats__item, .mstats__item + .mstats__item { flex-basis: 100%; padding: 14px 0; border-left: 0; border-top: 1px solid var(--c-line-1); } }
+  .mcmp__list { display: grid; gap: 24px; }
+  .mcmp__list--gallery { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .mcmp__list--gallery > * { aspect-ratio: 16/9; }
+  @media (max-width:767px) { .mcmp__list--gallery { grid-template-columns: 1fr; } }
+  .mfeat { display: block; }
+  .mfeat__item { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: clamp(24px, 5vw, 80px); align-items: center; padding: 48px 0; border-bottom: 1px solid var(--c-line-1); }
+  .mfeat__item.is-flip .mfeat__media { order: 2; }
+  .mfeat__media { position: relative; aspect-ratio: 16/9; overflow: hidden; background: var(--c-surface-1); }
+  .mfeat__media .pending { position: absolute; inset: 0; }
+  .mfeat__num { font-size: var(--px-16); color: var(--c-steel-mid); margin-bottom: 16px; }
+  .mfeat__title { margin-bottom: 20px; font-size: var(--px-24); line-height: 1.33; color: var(--c-fg); }
+  @media (min-width:1200px) { .mfeat__title { font-size: var(--px-32); line-height: 1.25; } }
+  .mfeat__text p { margin-bottom: 1rem; font-size: 1.05rem; line-height: 1.6; letter-spacing: -.01em; color: var(--c-fg-2); }
+  .mfeat__list { display: grid; gap: 10px; margin-top: 8px; }
+  .mfeat__list li { display: flex; gap: 12px; align-items: flex-start; font-size: 1rem; line-height: 1.45; color: var(--c-fg); }
+  .mfeat__list .picon { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--c-silver); }
+  .mfeat__table { width: 100%; max-width: 520px; margin-top: 16px; border-collapse: collapse; }
+  .mfeat__table th, .mfeat__table td { padding: 10px 0; border-bottom: 1px solid var(--c-line-2); text-align: left; font-weight: 400; vertical-align: baseline; }
+  .mfeat__table tbody th { padding-right: 16px; font-size: 1rem; line-height: 1.45; color: var(--c-fg); }
+  .mfeat__table thead th, .mfeat__table td, .mfeat__table tfoot th { font-size: var(--px-16); line-height: 1.5; }
+  .mfeat__table thead th { color: var(--c-fg-3); }
+  .mfeat__table td { text-align: right; white-space: nowrap; color: var(--c-fg); }
+  .mfeat__table tfoot th, .mfeat__table tfoot td { border-bottom: 0; color: var(--c-fg); }
+  .mfeat__item.is-text { grid-template-columns: minmax(0, 52rem); }
+  @media (max-width:900px) { .mfeat__item { grid-template-columns: 1fr; } .mfeat__item.is-flip .mfeat__media { order: 0; } }
+  .mgal__pending { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.35rem; }
+  .mreq__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px); }
+  @media (max-width:900px) { .mreq__grid { grid-template-columns: 1fr; } }
+  /* Label column sized by its content, not a fixed 200 px (owner, 2026-11-10: "NATURALVISION" touched the value):
+     fit-content() = never narrower than the longest label word (min-content), wraps longer labels past 14rem, and
+     every row shares the same column through subgrid so the values stay aligned. */
+  .mreq__list { margin: 0 0 24px; display: grid; grid-template-columns: fit-content(14rem) minmax(0, 1fr); column-gap: 32px; }
+  .mreq__row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; column-gap: 32px; row-gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--c-line-2); }
+  .mreq__row dt { font-size: var(--px-16); line-height: 1.5; color: var(--c-fg-3); }
+  .mreq__row dd { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+  .mreq__val { font-size: 1.05rem; color: var(--c-fg); }
+  .mreq__note { font-size: .95rem; line-height: 1.45; color: var(--c-fg-3); }
+  @media (max-width:600px) { .mreq__list { grid-template-columns: minmax(0, 1fr); } .mreq__row { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
+  .mver__item { padding: 20px 0; border-bottom: 1px solid var(--c-line-2); }
+  .mver__head { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; font-size: var(--px-24); color: var(--c-fg); }
+  .mver__head time { font-size: var(--px-16); color: var(--c-fg-3); }
+  .mver__item ul { display: grid; gap: 8px; }
+  .mver__item li { position: relative; padding-left: 20px; font-size: 1rem; line-height: 1.45; color: var(--c-fg-2); }
+  .mver__item li::before { content: ""; position: absolute; left: 0; top: .55em; width: 6px; height: 6px; background: var(--c-steel-mid); }
+  .mget { margin-top: 96px; padding: 96px 0; background: var(--c-surface-1); }
+  .mget__grid { display: grid; grid-template-columns: minmax(0, 28rem) minmax(0, 1fr); gap: 32px; align-items: start; margin-bottom: 32px; }
+  @media (max-width:900px) { .mget__grid { grid-template-columns: 1fr; } }
+  .mget__tier { display: flex; flex-direction: column; gap: 18px; padding: 28px; border: 2px solid var(--c-line-3); background: var(--c-bg); }
+  .mget__tier .btn { align-self: stretch; padding: 16px 20px; }
+  .mfaq__list { border-top: 1px solid var(--c-line-2); }
+  .mfaq__item { border-bottom: 1px solid var(--c-line-2); }
+  .mfaq__q { font-family: var(--ff-pixel); letter-spacing: .125em; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 22px 0; cursor: pointer; list-style: none; font-size: var(--px-16); line-height: 1.5; color: var(--c-fg); }
+  .mfaq__q::-webkit-details-marker { display: none; }
+  .mfaq__q:hover { color: var(--c-silver); }
+  .mfaq__icon { flex: none; width: 18px; height: 18px; transition: transform .25s steps(3,end); }
+  .mfaq__item[open] .mfaq__icon { transform: rotate(45deg); }
+  .mfaq__a { padding: 0 0 24px; max-width: 64ch; }
+  .mfaq__a p { font-size: 1.05rem; line-height: 1.6; color: var(--c-fg-2); }
+  .mfaq { padding-bottom: 96px; }
+  .mplan { padding-bottom: 96px; }
+  .mplan__text { max-width: 60rem; margin-bottom: 48px; }
+  .mplan__text p { font-size: 1.15rem; line-height: 1.55; color: var(--c-fg-2); margin-bottom: 1rem; }
+  .mplan__list { margin: 8px 0 24px; gap: 14px; }
+  .mplan__list li { font-size: 1.05rem; line-height: 1.5; }
+  .mplan__posts { margin-bottom: 48px; }
+  .mplan__links { display: flex; flex-wrap: wrap; --tap-room-y: 16px; --tap-room-x: 32px; gap: var(--tap-room-y) var(--tap-room-x); }
+  .cmp-wrap { margin: 0; }
+  .cmp.is-inline { width: 100%; }
+  .cmp.is-inline > img[data-full] { width: 100%; height: auto; }
+  .cmp.is-inline .cmp__before img { height: 100%; width: auto; }
+  .cmp__tag { position: absolute; top: 12px; z-index: 3; padding: 4px 6px; background: rgba(13,16,20,.6); font-size: var(--px-16); color: var(--c-fg); pointer-events: none; }
+  .cmp__tag--before { left: 12px; }
+  .cmp__tag--after { right: 12px; }
+  .cmp-cap { margin-top: 10px; font-size: .95rem; color: var(--c-fg-3); }
+
+  /* ---------- /tools ---------- */
+  .simple { display: grid; place-items: center; min-height: 80vh; padding: 140px 0 80px; text-align: center; }
+  .simple__wrap { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 0 var(--gutter); }
+  .simple__icon { width: 54px; height: 54px; color: var(--c-silver); }
+  .simple__title { font-size: var(--px-48); line-height: 1.17; color: var(--c-fg); }
+  .simple__line { display: inline-flex; align-items: center; gap: 8px; font-size: var(--px-16); color: var(--c-fg-2); }
+  @media (max-width:767px) { .simple__title { font-size: var(--px-32); } }
+  /* "What it will do" is a real H2 (GEO) that keeps the tag look. */
+  h2.mplan__h { font-weight: 400; margin-top: 0; }
+
+  /* #follow target: clear the fixed nav (--nav-h is measured by nav.ts) plus one spacing step. */
+  .mplan__follow { scroll-margin-top: calc(var(--nav-h, 4rem) + var(--s-5)); }
+
+  /* L1-L4: internal links on words already in a sentence (src/components/ui/Linked.astro), styled like guide links. */
+  .inline-link { color: var(--c-silver); text-decoration: underline; text-underline-offset: .18em; transition: color .2s ease; }
+  .inline-link:hover { color: var(--c-fg); }
+
+  /* U3 breadcrumb trail (ancestors only; the H1 below names the page). The "/" between steps is drawn by CSS with
+     empty alt text, so screen readers hear the names only. Same type as the text links it replaces. */
+  .crumbs { font-size: var(--px-16); color: var(--c-fg-3); }
+  .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; justify-content: inherit; --tap-room-y: var(--s-3); row-gap: var(--tap-room-y); }
+  /* The "/" ends the step before it, so a wrapped trail never starts a line with a separator. */
+  .crumbs li { white-space: nowrap; }
+  .crumbs li:not(:last-child)::after { content: "/" / ""; margin-inline: 1ch; color: var(--c-fg-4); }
+  .crumbs a { color: var(--c-fg-2); transition: color .2s ease; }
+  .crumbs a:hover { color: var(--c-silver); }
+  .legal__head .crumbs { justify-content: center; }
+  /* On the mod hero the trail sits over the key image, above the status badge; it keeps the title's shadow. */
+  .mhero__crumbs { justify-content: flex-start; margin-bottom: var(--s-5); text-shadow: 0 0 .5rem rgba(0,0,0,.9); }
+  .mhero__crumbs li:not(:last-child)::after { color: var(--c-fg-3); }
+  /* The mod trail is always "Home / Mods" on one line (no second row to share space with), so its hit areas may
+     grow the full 44 px (U1); the guide trail can wrap and keeps the row-gap cap. */
+  .mhero__crumbs ol { --tap-room-y: var(--tap); }
+  /* F4 "Last updated" under the hero buttons and in the guide meta row. The date never breaks inside itself: on a
+     phone the line breaks between "Last updated" and the date. */
+  .mhero__updated { margin-top: var(--s-5); font-size: var(--px-16); color: var(--c-fg-2); text-shadow: 0 0 .5rem rgba(0,0,0,.9); }
+  .mhero__updated time, .guide .article__meta time { white-space: nowrap; }
+  /* Round 2 B1: the facts line under the hero button wraps between facts (they are flex items); a fact breaks inside
+     itself only when it alone is wider than the line (at 320-360 px "GTA V Enhanced 1.0.1158" is; edges.mjs). */
+  .mhero__facts { display: flex; flex-wrap: wrap; row-gap: var(--s-3); margin-top: var(--s-5); font-size: var(--px-16); color: var(--c-fg); text-shadow: 0 0 .5rem rgba(0,0,0,.9); }
+  .mhero__facts li:not(:last-child)::after { content: "·" / ""; margin-inline: 1ch; color: var(--c-fg-3); }
+  /* The hero lockup is bottom-anchored and grows upward; with the facts line it reached the fixed nav bar on phones
+     (trail 2 px under it, its hit area cut to 33 px). Keep it clear: the nav bar ends at --nav-h + ~5 px (nav.ts
+     publishes the nav body's bottom + 4) and a 16 px trail line needs 14 px of hit area above it, so the top padding
+     is --nav-h + 20 px (--s-6). Fallback 2.75rem = the phone value nav.ts measures (44 px), so nothing jumps. Binding
+     only where the lockup is taller than the hero's min-height (NGT on phones). */
+  .mhero__media { padding-top: calc(var(--nav-h, 2.75rem) + var(--s-6)); }
+  .guide .article__meta { flex-wrap: wrap; justify-content: center; row-gap: var(--s-3); }
+}

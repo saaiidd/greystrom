@@ -1,0 +1,59 @@
+---
+// 404: the "Lester screen". Standalone full-screen page (no Page layout, no global stylesheet):
+// it is the only page with hue, so its CSS (lester.css) and script (lester.ts) load here only.
+// The HTML is the FINAL state (404 label, full bar, both links): that is what no-JS and
+// reduced-motion visitors see; the script plays the sequence from SEARCHING when motion is allowed.
+import { notFound } from "../data/pages";
+import { colors as c, faces, grid } from "../data/lester.json";
+import "../styles/lester.css";
+
+const vars = [
+  `--bg:${c.bg}`, `--bg-dim:${c.bgDim}`, `--ink:${c.ink}`, `--red-ink:${c.redInk}`, `--label:${c.label}`, `--box-line:${c.boxLine}`,
+  `--box-bg:${c.boxBg}`, `--track-line:${c.trackLine}`, `--fill-c:${c.fill}`,
+  `--gx:${grid.x0}`, `--gy:${grid.y0}`, `--gfs:${(grid.cellW / 0.6).toFixed(4)}`, `--gch:${grid.cellH}`,
+].join(";");
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>404 · Page not found | Greystrom</title>
+    <meta name="description" content="This page doesn't exist. Head back to Greystrom or see Next Gen Traffic." />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content={c.bg} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/GreystromPixel.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/JetBrainsMono-500.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      // Motion allowed: keep the final-state HTML hidden until lester.ts starts the sequence (no flash of
+      // the 404 text before SEARCHING). Failsafe: show it anyway after 3 s if the script never boots.
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        var d = document.documentElement; d.setAttribute("data-lester-boot", "");
+        setTimeout(function () { if (!window.__lesterReady) d.removeAttribute("data-lester-boot"); }, 3000);
+      }
+    </script>
+  </head>
+  <body>
+    <main class="lester" data-lester style={vars}>
+      <canvas class="lester__canvas" data-lester-canvas aria-hidden="true"></canvas>
+      <h1 class="sr-only">{notFound.found}</h1>
+      <div class="lester__stage" data-lester-stage>
+        <pre class="lester__face" aria-hidden="true">{faces[0].text}</pre>
+        <div class="lester__box" data-lester-box aria-hidden="true">
+          <p class="lester__label" data-lester-label>{notFound.found}</p>
+          <div class="lester__track"><div class="lester__fill" data-lester-fill></div></div>
+        </div>
+        <nav class="lester__links" data-lester-links aria-label="Where to next">
+          <a href="/">{notFound.home}</a>
+          <a href="/mods/next-gen-traffic/">{notFound.mods}</a>
+        </nav>
+      </div>
+    </main>
+    <script>
+      import "../scripts/lester.ts";
+    </script>
+  </body>
+</html>

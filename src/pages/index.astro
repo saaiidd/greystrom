@@ -1,0 +1,31 @@
+---
+import Page from "../layouts/Page.astro";
+import Hero from "../components/Hero.astro";
+import ArtDirection from "../components/ArtDirection.astro";
+import Featured from "../components/Featured.astro";
+import Projects from "../components/home/Projects.astro";
+import LatestPosts from "../components/home/LatestPosts.astro";
+import Links from "../components/Links.astro";
+import { home } from "../data/pages";
+import { site } from "../data/site";
+import { organizationLd, websiteLd } from "../lib/seo";
+import { variantSet, COVER_FULL_SIZES } from "../lib/media";
+import { featuredMod, singleMod } from "../data/mods";
+import BootHomeFull from "../components/scripts/BootHomeFull.astro";
+import BootHomeLite from "../components/scripts/BootHomeLite.astro";
+const lcp = home.hero.kind === "slides" ? home.hero.slides[0]?.image : undefined;
+const lcpSet = lcp ? variantSet(lcp) : undefined;
+---
+<Page page="home" title={home.seoTitle} description={site.defaultDescription} jsonLd={[websiteLd(), organizationLd()]}>
+  {lcp && (lcpSet
+    ? <link slot="head" rel="preload" as="image" type="image/avif" imagesrcset={lcpSet.avif} imagesizes={COVER_FULL_SIZES} fetchpriority="high" />
+    : <link slot="head" rel="preload" as="image" href={lcp.src} fetchpriority="high" />)}
+  <Hero />
+  <ArtDirection />
+  <Featured />
+  {!singleMod && <Projects />}
+  <LatestPosts />
+  <Links />
+  {/* P3: the before/after slider code loads only once the featured mod has a pair (see Featured.astro). */}
+  {featuredMod.compare.length ? <BootHomeFull /> : <BootHomeLite />}
+</Page>

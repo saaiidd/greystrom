@@ -1,0 +1,18 @@
+---
+// One mod card: key image (the neutral pending panel until the owner adds one), status badge, name, one line.
+// Owner 2026-11-12: no "Classified" look for planned mods any more; their images will be filled in.
+import type { Mod } from "../../data/types";
+import Badge from "./Badge.astro";
+import Media from "./Media.astro";
+import { MOD_CARD_SIZES } from "../../lib/media";
+const { mod: m } = Astro.props as { mod: Mod };
+---
+<a class:list={["mcard", `mcard--${m.status}`]} href={`/mods/${m.slug}/`}>
+  <span class="mcard__img">
+    <Media image={m.keyImage} what={`${m.shortName} key image`} thumbs sizes={MOD_CARD_SIZES} />
+  </span>
+  <span class="mcard__meta"><Badge mod={m} /></span>
+  <span class="mcard__name px">{m.name}</span>
+  <span class="mcard__line">{m.oneLiner}</span>
+  <span class="mcard__go px" aria-hidden="true">See the mod →</span>
+</a>

@@ -1,0 +1,51 @@
+---
+import "../styles/global.css";
+import { site } from "../data/site";
+import { absUrl } from "../lib/seo";
+
+type Props = { title?: string; description?: string; page?: string; image?: { src: string; width: number; height: number; alt: string }; jsonLd?: object | object[]; noindex?: boolean; ogType?: string };
+const { title = site.brand, description = site.defaultDescription, page = "inner", image = site.ogImage, jsonLd, noindex = false, ogType = "website" } = Astro.props as Props;
+// F3: a page is noindex when it asks for it or when it is on the thin-page list in site.ts.
+const robotsNoindex = noindex || (site.noindexPaths as readonly string[]).includes(Astro.url.pathname);
+const canonical = absUrl(Astro.url.pathname);
+const ogImage = absUrl(image.src);
+const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const { analytics, searchConsoleVerification } = site;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {robotsNoindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:site_name" content={site.brand} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && <meta property="og:image:width" content={String(image.width)} />}
+    {ogImage && <meta property="og:image:height" content={String(image.height)} />}
+    {ogImage && <meta property="og:image:alt" content={image.alt} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0d1014" />
+    {searchConsoleVerification && <meta name="google-site-verification" content={searchConsoleVerification} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/GreystromPixel.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Satoshi-500.woff2" as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
+    {ld.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}
+    {analytics.provider === "cloudflare" && analytics.cloudflareToken && (
+      <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: analytics.cloudflareToken })}></script>
+    )}
+    {analytics.provider === "plausible" && analytics.plausibleDomain && (
+      <script defer data-domain={analytics.plausibleDomain} src={analytics.plausibleSrc}></script>
+    )}
+  </head>
+  <body class={`page-${page}`}><slot /></body>
+</html>

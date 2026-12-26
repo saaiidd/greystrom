@@ -1,0 +1,49 @@
+---
+import { site } from "../data/site";
+import { mods, singleMod } from "../data/mods";
+import { socials } from "../data/socials";
+import { footerLinks, legalLinks } from "../data/nav";
+import { footerCopy } from "../data/pages";
+import Wordmark from "./brand/Wordmark.astro";
+import PixelIcon from "./ui/PixelIcon.astro";
+const year = 2026;
+const s = footerCopy.support;
+---
+<div class="footer-wrap" id="footer" data-footer>
+  <footer class="footer" data-footer-inner aria-label="Footer">
+    <div class="footer__glow" aria-hidden="true"></div>
+    <div class="footer__cta">
+      <h2 data-footer-heading>{footerCopy.heading}</h2>
+      <p>{s[0]}<a href="/guides/">{s[1]}</a>{s[2]}</p>
+    </div>
+    <div class="footer__bottom">
+      <div class="footer__container">
+        <div class="footer__wm" aria-hidden="true"><Wordmark maskClass="footer__wm-mask" letterClass="footer__wm-letter" letterAttr={false} /></div>
+        <div class="footer__cols">
+          <div class="footer__left">
+            <div>
+              <div class="tag px">{singleMod ? "The mod" : "Mods"}</div>
+              {mods.map((m) => <a href={`/mods/${m.slug}/`}>{m.name}</a>)}
+            </div>
+            <div>
+              <div class="tag px">Site</div>
+              {footerLinks.filter((l) => !singleMod || l.href !== "/mods/").map((l) => <a href={l.href}>{l.label}</a>)}
+            </div>
+          </div>
+          {socials.length > 0 && (
+            <div class="footer__socials">
+              {socials.map((x) => (
+                <a href={x.url} aria-label={x.name} rel="noopener" target="_blank"><PixelIcon name={x.icon} /></a>
+              ))}
+            </div>
+          )}
+        </div>
+        <div class="footer__bar">
+          <div><span>©{year} {site.brand.toUpperCase()}</span><span>{site.formerlyLine}</span></div>
+          <div>{legalLinks.map((l) => <a href={l.href}>{l.label}</a>)}</div>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <div class="footer-wrap__dark" data-footer-dark></div>
+</div>

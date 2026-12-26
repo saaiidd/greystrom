@@ -1,0 +1,37 @@
+---
+import Page from "../layouts/Page.astro";
+import { legalNote, type LegalDoc } from "../data/pages";
+import { pageTitle } from "../lib/seo";
+import "../styles/sections/about.css";
+import "../styles/sections/pages.css";
+const { doc } = Astro.props as { doc: LegalDoc };
+---
+<Page title={pageTitle(doc.title)} description={doc.seoDescription} page="legal">
+  <section class="legal">
+    <div class="legal__wrap">
+      <div class="legal__head">
+        <h1 class="legal__title px" data-decode>{doc.title}</h1>
+      </div>
+      <div class="legal__text">
+        {legalNote && <p class="legal__note">{legalNote}</p>}
+        <p><strong>Last updated:<br />{doc.updated}</strong></p>
+        <p>{doc.intro}</p>
+        {doc.blocks.map((b) => (
+          <>
+            <h2>{b.h}</h2>
+            {b.p && <p>{b.p}</p>}
+            {b.list && (b.ordered
+              ? <ol>{b.list.map((li) => <li>{li}</li>)}</ol>
+              : <ul role="list">{b.list.map((li) => <li>{li}</li>)}</ul>)}
+          </>
+        ))}
+      </div>
+    </div>
+  </section>
+</Page>
+
+<script>
+  import { boot } from "../scripts/entries/common";
+  import { initInner } from "../scripts/entries/inner";
+  boot([initInner]);
+</script>

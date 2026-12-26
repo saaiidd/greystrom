@@ -1,0 +1,9 @@
+---
+// An owner-media slot with nothing in it yet. Renders a clean steel dithered panel in production; in dev and in the
+// review build (PUBLIC_SHOW_PENDING=1) it also says what is missing. Never shows a stand-in image (spec C-007).
+import { showPending, ui } from "../../data/site";
+const { what = "", class: cls = "", tag: Tag = "div", ratio } = Astro.props as { what?: string; class?: string; tag?: string; ratio?: string };
+---
+<Tag class:list={["pending", cls]} data-pending={what} style={ratio ? `aspect-ratio:${ratio}` : undefined} aria-hidden="true">
+  {showPending && <span class="pending__label">{ui.pending}{what && <span class="pending__what">{what}</span>}</span>}
+</Tag>

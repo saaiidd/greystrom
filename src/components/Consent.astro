@@ -1,0 +1,15 @@
+---
+import { ui } from "../data/site";
+---
+<div class="consent" data-consent hidden>
+  <div class="consent__panel" role="region" aria-label="Cookie choice">
+    <div class="consent__copy">
+      <div class="consent__title">{ui.consentTitle}</div>
+      <p>{ui.consentBody}</p>
+    </div>
+    <div class="consent__actions">
+      <button type="button" class="consent__btn is-outline" data-consent-choice="declined"><span>{ui.decline}</span></button>
+      <button type="button" class="consent__btn" data-consent-choice="accepted"><span>{ui.accept}</span></button>
+    </div>
+  </div>
+</div>

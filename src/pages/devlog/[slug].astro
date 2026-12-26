@@ -1,0 +1,44 @@
+---
+import { getCollection, render } from "astro:content";
+import Page from "../../layouts/Page.astro";
+import { devlogPage as d } from "../../data/pages";
+import { modByTag } from "../../data/mods";
+import { showPending, site } from "../../data/site";
+import { articleLd, pageTitle } from "../../lib/seo";
+import Pending from "../../components/ui/Pending.astro";
+import "../../styles/sections/about.css";
+import "../../styles/sections/pages.css";
+
+export async function getStaticPaths() {
+  return (await getCollection("devlog")).map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const m = modByTag(post.data.mod);
+const date = post.data.date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const image = post.data.cover ? { src: post.data.cover, width: 1200, height: 630, alt: post.data.title } : site.ogImage;
+---
+<Page title={pageTitle(post.data.title)} description={post.data.summary} page="legal" image={image} ogType="article" crumb={post.data.title}
+  jsonLd={articleLd({ title: post.data.title, summary: post.data.summary, date: post.data.date, updated: post.data.updated, slug: post.id, cover: post.data.cover })}>
+  <article class="legal article">
+    <div class="legal__wrap">
+      <div class="legal__head">
+        <a class="text-link px" href="/devlog/">← {d.heading}</a>
+        <div class="article__meta px"><span>{d.tagLabels[post.data.mod]}</span><time datetime={post.data.date.toISOString().slice(0, 10)}>{date}</time></div>
+        <h1 class="legal__title px" data-decode>{post.data.title}</h1>
+        {m && <a class="text-link px" href={`/mods/${m.slug}/`}>{m.name} →</a>}
+      </div>
+      <div class="legal__text">
+        {post.data.draft && showPending && <p class="legal__note">Draft awaiting owner approval.</p>}
+        {post.data.cover ? <img class="article__cover" src={post.data.cover} alt="" /> : null}
+        <Content />
+      </div>
+    </div>
+  </article>
+</Page>
+
+<script>
+  import { boot } from "../../scripts/entries/common";
+  import { initInner } from "../../scripts/entries/inner";
+  boot([initInner]);
+</script>

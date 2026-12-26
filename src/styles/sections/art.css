@@ -1,0 +1,45 @@
+@layer sections {
+  .art { position: relative; z-index: 1; height: 200vh; overflow: clip; background: var(--c-bg); user-select: none; }
+  .art__sticky { position: sticky; top: 0; display: flex; align-items: center; justify-content: center; width: 100vw; height: 100svh; }
+  .art__block { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; will-change: transform; }
+  .art__row, .art__center { position: relative; display: flex; align-items: center; justify-content: center; }
+
+  .art__tile { position: relative; z-index: 0; flex: none; width: 100vw; height: 100svh; overflow: hidden; contain: paint; }
+  .art picture { display: contents; }
+  .art__video { flex: none; width: 100%; height: 100%; object-fit: cover; transform: translateZ(0); backface-visibility: hidden; }
+  .art__layer { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .art__vignette {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(130% 120% at 50% 42%, rgba(13,16,20,0) 54%, rgba(13,16,20,.28) 100%), linear-gradient(to top, rgba(13,16,20,.18) 0%, rgba(13,16,20,0) 32%);
+  }
+  .art__center .art__tile::before {
+    content: ""; position: absolute; inset: -5%; z-index: 2; pointer-events: none;
+    background: linear-gradient(211deg, rgba(10,10,10,.6) 11.4%, rgba(10,10,10,.56) 16.13%, rgba(10,10,10,.07) 73.29%, rgba(10,10,10,0) 81.41%);
+  }
+  /* The reference's plain 50% layer, as a steel grain (no image). */
+  .art__center .art__tile::after { content: ""; position: absolute; inset: -5%; z-index: 1; pointer-events: none; opacity: .5; background-image: var(--grain); background-size: 140px 140px; }
+  .art__tile .pending { position: absolute; inset: 0; min-height: 0; }
+
+  .art__text {
+    position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; max-width: 92vw; padding-inline: 1rem;
+    font-family: var(--ff-pixel); font-size: var(--px-32); font-weight: 400; line-height: 1.25; letter-spacing: .0625em; text-transform: uppercase; text-align: center;
+  }
+  /* Greystrom: one centred, wrapping beat at a time (the pixel font is wider than the reference's). Without JS the beats stack. */
+  .art__beats { position: relative; z-index: 1; max-width: 17ch; }
+  html.js .art__beats { position: absolute; }
+  .art__heading, .art__beats p { z-index: 1; font: inherit; line-height: inherit; }
+  .art__beat { margin: 0; text-shadow: .125em .125em 0 rgba(8,10,13,.9); text-wrap: balance; }
+  .art__gap-both { margin-inline: .3em; }
+  .art__gap-start { display: block; margin-left: 1.9em; }
+  .art__mask { display: inline-block; vertical-align: bottom; clip-path: inset(-10% -10% -20% -10%); }
+  .art__word { display: inline-block; will-change: transform, opacity, filter; }
+
+  @media (min-width:768px) {
+    .art__sticky { height: 100vh; }
+    .art__tile { height: 100vh; }
+    .art__text { padding-inline: 0; }
+    .art__text { font-size: var(--px-48); }
+  }
+  @media (min-width:1200px) { .art__text { font-size: var(--px-64); } }
+  @media (min-width:1800px) { .art__text { font-size: var(--px-80); } }
+}

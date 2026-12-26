@@ -1,0 +1,16 @@
+# Security headers for hosts that read a _headers file (Cloudflare Pages). GitHub Pages ignores this file.
+#
+# The Content-Security-Policy starts as REPORT-ONLY: the browser logs what it would block (DevTools console) but
+# blocks nothing. Once a few days of real visits show no reports, rename the header to Content-Security-Policy.
+# Allowed: this site itself, the YouTube trailer embed and Cloudflare Web Analytics.
+# script-src lists the SHA-256 of the two inline boot scripts (every page, and the 404 page); the doctor's
+# headers check (tools/checks/headers.mjs) fails if a rebuild changes them without updating this file.
+# style-src needs 'unsafe-inline': every page's CSS is inlined (P1) and images carry object-position style attributes.
+
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'sha256-3pK7USv7LSGX85oLKMWYMiZVJ2PTrDSrCQTbvt1kfOI=' 'sha256-t0Aqz45e/7Y1LvX5YAG/sfdoV5I0UFHVEAHL4Aof/Jg=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'

@@ -1,0 +1,107 @@
+/* 404 "Lester screen". Imported ONLY by src/pages/404.astro: this is the one page with hue.
+   Colours come from src/data/lester.json (sampled from the reference MP4) as custom properties set
+   on [data-lester] by the page. Geometry is in reference pixels: --u = one pixel of the 640x576 stage. */
+@font-face{font-family:"Greystrom Pixel";src:url("/fonts/GreystromPixel.woff2") format("woff2");font-weight:400 900;font-style:normal;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("/fonts/JetBrainsMono-500.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#040207}
+body{overflow:hidden}
+
+.lester{
+  --links-room:64px;
+  position:fixed;inset:0;overflow:hidden;
+  display:grid;place-items:center;
+  background:var(--bg);color:var(--label);
+}
+.lester[data-phase="after"],.lester[data-phase="final"]{background:var(--bg-dim)}
+
+.lester__canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* Landscape (the reference's own 640x576 shape and wider): the stage is the viewport fitted like the video
+   (contain), so at 640x576 it IS the reference frame; the links sit in its empty bottom strip (y 549-576).
+   Portrait (taller than wide, phones): the stage spans the width and the links go below it. */
+.lester__stage{
+  position:relative;
+  width:min(100vw, calc(100vh * 640 / 576));
+  width:min(100vw, calc(100svh * 640 / 576));
+  aspect-ratio:640 / 576;
+  container-type:inline-size;
+  --u:calc(100cqw / 640);
+}
+@media (max-aspect-ratio:1/1){
+  .lester__stage{
+    width:min(100vw, calc((100vh - var(--links-room)) * 640 / 576));
+    width:min(100vw, calc((100svh - var(--links-room)) * 640 / 576));
+    margin-bottom:var(--links-room);
+  }
+}
+
+/* The face as text: shown as-is without JS (dim, final state); with JS the canvas draws it per cell. */
+.lester__face{
+  position:absolute;margin:0;left:calc(var(--u) * var(--gx));top:calc(var(--u) * var(--gy));
+  font:500 calc(var(--u) * var(--gfs)) / calc(var(--u) * var(--gch)) "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing:0;white-space:pre;color:var(--ink);opacity:.14;pointer-events:none;user-select:none;
+}
+.lester[data-js] .lester__face{visibility:hidden}
+
+/* Box, measured on the reference frame (m012, 640x576): outline 148..442 x 475..543, 2 px line (centres x 149 / 440,
+   y 476 / 541.5, the video blurs them); label glyphs from x 205, cap top 483 (pixel font 16 px at 640 = the
+   reference's 12 px advance, 14 px caps); track 161..429 x 506..537 with a 1.5 px line; fill 165.5..424.5 x 511..532.5.
+   Outlines are inset box-shadows, not borders: borders are floored to whole device pixels (a 1.99 px border
+   draws 1 px and shifts everything inside), shadows keep the exact geometry. */
+.lester__box{
+  --bw:calc(var(--u) * 294);
+  position:absolute;left:calc(var(--u) * 295 - var(--bw) / 2);top:calc(var(--u) * 475);
+  width:var(--bw);height:calc(var(--u) * 68);
+  box-shadow:inset 0 0 0 calc(var(--u) * 2) var(--box-line);background:var(--box-bg);
+  font-family:"Greystrom Pixel", ui-monospace, monospace;font-weight:400;
+  font-size:16px;font-size:max(8px, round(nearest, calc(var(--u) * 16), 8px));
+  opacity:var(--lb, 1);
+}
+.lester__label{
+  position:absolute;left:calc(var(--u) * 57);top:calc(var(--u) * 8);margin:0;
+  font:inherit;line-height:1;letter-spacing:0;white-space:pre;color:var(--label);
+  will-change:transform; /* own transparent layer: grayscale AA, no LCD colour fringes on the pixel font */
+}
+.lester__track{
+  position:absolute;left:calc(var(--u) * 13);right:calc(var(--u) * 13);top:calc(var(--u) * 31);height:calc(var(--u) * 31);
+  box-shadow:inset 0 0 0 calc(var(--u) * 1.5) var(--track-line);
+}
+.lester__fill{
+  position:absolute;left:calc(var(--u) * 4.5);top:calc(var(--u) * 5);height:calc(var(--u) * 21.5);
+  width:calc((100% - var(--u) * 9) * var(--fill, 1));background:var(--fill-c);
+}
+/* Found: the box grows (centred on the same point, x 295) to hold "404 · PAGE NOT FOUND" (20 cells = 15 em)
+   with the same 57 px label inset on both sides plus 2 px. Widths stay even (294 / 15em + 116) so the box and
+   the label land on whole pixels at the 640 stage. */
+.lester:not([data-searching]) .lester__box{--bw:max(calc(var(--u) * 294), calc(15em + var(--u) * 116))}
+
+.lester[data-phase="flash"] .lester__box{visibility:hidden}
+
+.lester__links{
+  position:absolute;top:calc(var(--u) * 553);left:0;width:calc(var(--u) * 590);
+  display:flex;justify-content:center;gap:calc(var(--u) * 48);white-space:nowrap;
+  font:400 16px/1 "Greystrom Pixel", ui-monospace, monospace;
+  font-size:max(16px, round(nearest, calc(var(--u) * 16), 8px));
+}
+@media (max-aspect-ratio:1/1){
+  .lester__links{top:calc(100% + var(--links-room) / 2 - 17px);gap:48px}
+}
+.lester__links a{position:relative;will-change:transform;color:var(--label);text-decoration:none;padding:0 0 2px;border-bottom:2px solid transparent}
+/* Tap area >= 24 px (WCAG 2.2) without moving the underline that matches the reference video. */
+.lester__links a::after{content:"";position:absolute;inset:-6px -4px}
+.lester__links a:hover{color:var(--fill-c);border-bottom-color:currentColor}
+.lester__links a:focus-visible{outline:2px solid var(--fill-c);outline-offset:4px;color:var(--fill-c)}
+/* The links are visible and reachable from the first frame (Edge review round 2): the search animation plays around
+   them, it never hides the way out. (They used to be visibility:hidden during the run and flash phases.) */
+
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+@media (max-width:520px){
+  .lester{--links-room:96px}
+  .lester__links{top:calc(100% + 8px);width:100%;flex-direction:column;align-items:center;gap:8px}
+}
+
+/* Boot guard (set by the inline script in 404.astro, cleared by lester.ts on its first frame). */
+html[data-lester-boot] .lester__face,html[data-lester-boot] .lester__box,html[data-lester-boot] .lester__links{visibility:hidden}

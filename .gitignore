@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.audit/*/dist/
+*.log
+.venv/
+.node/
+.audit/
+dist-review/
+

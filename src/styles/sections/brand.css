@@ -1,0 +1,134 @@
+@layer components {
+  /* Pixel text: the Greystrom Pixel font at whole multiples of 8 px, no fractional tracking. */
+  .px { font-family: var(--ff-pixel); font-weight: 400; letter-spacing: .125em; line-height: 1; text-transform: uppercase; font-kerning: none; }
+  .px-16 { font-size: var(--px-16); } .px-24 { font-size: var(--px-24); } .px-32 { font-size: var(--px-32); }
+  .px-48 { font-size: var(--px-48); } .px-64 { font-size: var(--px-64); } .px-96 { font-size: var(--px-96); }
+
+  /* Pixel focus ring (spec 10) */
+  :focus-visible { outline: 2px solid var(--c-silver); outline-offset: 3px; border-radius: 0; box-shadow: 0 0 0 5px var(--c-bg); }
+
+  /* Icon */
+  .gicon { display: block; width: 100%; height: 100%; }
+  .gicon--assemble { position: relative; display: block; aspect-ratio: 1; }
+  .gicon--assemble > i { position: absolute; left: calc(var(--x) / 13 * 100%); top: calc(var(--y) / 13 * 100%); width: calc(100% / 13 + .5px); height: calc(100% / 13 + .5px); background: var(--c); }
+
+  /* Buttons. The only filled button in the nav is Download (spec 4). */
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .75em; padding: 12px 20px; border: 2px solid var(--c-steel); color: var(--c-fg); font-family: var(--ff-pixel); font-size: var(--px-16); line-height: 1; letter-spacing: .125em; text-transform: uppercase; white-space: nowrap; transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
+  .btn--solid { background: var(--c-btn); border-color: var(--c-btn); color: var(--c-on-btn); }
+  .btn--solid:hover { background: var(--c-btn-hover); border-color: var(--c-btn-hover); }
+  .btn--ghost:hover { background: rgba(195,204,214,.12); border-color: var(--c-silver); color: var(--c-silver); }
+  .btn__arrow { display: inline-block; }
+
+  /* Light glitch on hover for links and buttons: a stepped steel offset, 3 frames, no hue (spec 3.4). */
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    [data-glitch]:not(.nav__join):hover, .btn:not(.nav__join):hover, .nav__menu a:hover, .footer__left a:hover, .text-link:hover { animation: px-glitch .18s steps(1,end) 1; }
+  }
+  @keyframes px-glitch {
+    0% { text-shadow: 2px 0 var(--c-silver), -2px 0 var(--c-steel-lo); translate: 1px 0; }
+    33% { text-shadow: -2px 0 var(--c-silver), 2px 0 var(--c-steel-lo); translate: -1px 0; }
+    66% { text-shadow: 1px 0 var(--c-steel-mid); translate: 0 0; }
+    100% { text-shadow: none; translate: none; }
+  }
+
+  /* Status badges (spec 3.2): solid = released, outline + blinking cursor = in development, dithered = planned. */
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px; font-family: var(--ff-pixel); font-size: var(--px-16); line-height: 1; letter-spacing: .125em; text-transform: uppercase; white-space: nowrap; border: 2px solid var(--c-steel); }
+  .badge--released { background: var(--c-silver); border-color: var(--c-silver); color: var(--c-on-btn); }
+  .badge--in-development { background: transparent; color: var(--c-fg); }
+  .badge--planned { color: var(--c-fg); border-color: var(--c-steel-mid); background: var(--c-bg) var(--dither-lo) 0 0 / 4px 4px; text-shadow: 0 0 0 var(--c-bg), 2px 2px 0 var(--c-bg); }
+  .badge__cursor { display: inline-block; width: .5em; height: .875em; background: currentColor; animation: px-blink 1s steps(1,end) infinite; }
+  @keyframes px-blink { 50% { opacity: 0; } }
+
+  /* Pending owner-media slot: steel dither, never a stand-in image. Label only in dev / review builds. */
+  .pending { position: relative; display: block; width: 100%; height: 100%; min-height: 4rem; overflow: hidden; background: var(--c-surface-1); }
+  .pending::before { content: ""; position: absolute; inset: 0; background: var(--dither-lo) 0 0 / 4px 4px; opacity: .22; -webkit-mask-image: linear-gradient(160deg, #000 0%, rgba(0,0,0,.25) 60%, #000 100%); mask-image: linear-gradient(160deg, #000 0%, rgba(0,0,0,.25) 60%, #000 100%); }
+  .pending::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px var(--c-line-2); pointer-events: none; }
+  .pending__label { position: absolute; left: 12px; bottom: 12px; z-index: 1; display: flex; flex-direction: column; gap: 6px; padding: 6px 8px; background: var(--c-bg); border: 2px dashed var(--c-steel-mid); color: var(--c-steel); font-family: var(--ff-pixel); font-size: var(--px-16); line-height: 1; letter-spacing: .125em; text-transform: uppercase; }
+  .pending__what { color: var(--c-steel-mid); font-family: var(--ff-body); font-size: 12px; letter-spacing: 0; text-transform: none; }
+  .media-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* A <picture> fills the box it sits in (16:10 cards, 16:9 panels), and the image covers it. */
+  .media-pic { display: block; width: 100%; height: 100%; }
+  .media-pic > .media-img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* Dither divider and section edges */
+  .dither-rule { height: 4px; background: var(--dither) 0 0 / 4px 4px; opacity: .5; }
+  .dither-edge { position: relative; }
+  .dither-edge::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; background: var(--dither-lo) 0 0 / 4px 4px; opacity: .6; pointer-events: none; }
+
+  /* Stepped pixel-in for icons and badges; never on screenshots (spec 3.4). */
+  html.js [data-pixel-in] { clip-path: inset(0 100% 0 0); }
+  html.js [data-pixel-in].is-in { animation: px-in .32s steps(6,end) forwards; }
+  html.reduce [data-pixel-in], html:not(.js) [data-pixel-in] { clip-path: none !important; animation: none !important; }
+  @keyframes px-in { to { clip-path: inset(0 0 0 0); } }
+
+  /* Touch targets at least 24 px on touch screens (WCAG 2.2), without changing the look. */
+  @media (pointer: coarse), (max-width: 767px) {
+    .footer__left a, .footer__bar a, .text-link, .mplan__links a { padding-block: 4px; }
+    .footer__left a { margin-bottom: 4px; }
+    .footer__socials a { padding: 4px; margin: -4px; }
+    .chip { min-height: 40px; }
+
+    /* U1 (2026-11-11): grow each small link/button's HIT AREA toward 44 x 44 px (WCAG 2.5.5) with an invisible,
+       centred ::before, the same way the burger's ::after does it. Nothing is drawn and nothing moves.
+       The area grows by at most --tap-room-x / --tap-room-y: the gap to the next target, set where that gap is
+       declared (gap: var(--tap-room-y) ...), so two neighbours' areas never overlap and no tap changes owner.
+       Where the gap is smaller than the shortfall the target stays under 44 px; tools/checks/touch-targets.mjs
+       measures the real areas with elementFromPoint and lists them. :where() = zero specificity, so any element
+       that already has a position keeps it (an absolute one is a containing block too). Not on .feat__btn: making it positioned paints its drop shadow over the text above it (pixel diff, 2026-11-11); it stays 42 px tall. */
+    :where(.nav__brand, .text-link, .footer__left a, .footer__bar a, .footer__socials a, .nav__links > a, .nav__join-m, .mods-nav__trigger, .chip, .crumbs a, .guide__toc a, .mreq__row dt .inline-link) { position: relative; }
+    :where(.nav__brand, .text-link, .footer__left a, .footer__bar a, .footer__socials a, .nav__links > a, .nav__join-m, .mods-nav__trigger, .chip, .crumbs a, .guide__toc a, .mreq__row dt .inline-link)::before {
+      content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: max(100%, min(var(--tap), 100% + var(--tap-room-x, var(--tap))));
+      height: max(100%, min(var(--tap), 100% + var(--tap-room-y, var(--tap))));
+    }
+  }
+  .draft-note { display: inline-block; margin-top: 8px; padding: 4px 6px; border: 1px dashed var(--c-steel-lo); color: var(--c-steel-mid); font-family: var(--ff-body); font-size: 12px; letter-spacing: 0; }
+
+  /* Nav Join button sits where the rebuild's language switcher was. */
+  .nav__join { position: absolute; right: 0; top: 50%; transform: translateY(-50%); z-index: 40; padding: 10px 16px; }
+  .nav__join-m { display: none !important; }
+  .nav__join-short { display: none; }
+  .mega__all { grid-column: 1 / -1; justify-self: center; font-family: var(--ff-pixel); font-size: var(--px-16); letter-spacing: .125em; text-transform: uppercase; color: var(--c-fg-2); }
+  .mega__all:hover { color: var(--c-silver); }
+  .mega-card__img .pending { border-radius: inherit; }
+  html.nav-hidden .nav__join { opacity: 0; pointer-events: none; transform: translateY(calc(-50% - 16px)); }
+  html.nav-hidden.nav-peek .nav__join, html.nav-hidden.mods-open .nav__join { opacity: 1; pointer-events: auto; transform: translateY(-50%); }
+  .nav__join { transition: opacity .5s cubic-bezier(.33,0,.2,1), transform .5s cubic-bezier(.33,0,.2,1), background-color .2s ease, border-color .2s ease; }
+  /* Join hover (owner 2026-11-09): the button stays still; a brighter steel fill sweeps across it in pixel steps,
+     like a loading bar, and steps back out on leave. No movement, no colour split on the dark label. */
+  .nav__join { isolation: isolate; }
+  .nav__join::before { content: ""; position: absolute; inset: -2px; z-index: -1; background: var(--c-btn-hover); clip-path: inset(0 100% 0 0); transition: clip-path .24s steps(6,end); pointer-events: none; }
+  .nav__join.btn--solid:hover { background: var(--c-btn); border-color: var(--c-btn-hover); }
+  .nav__join:hover::before, .nav__join:focus-visible::before { clip-path: inset(0 0 0 0); }
+  @media (prefers-reduced-motion:reduce) { .nav__join::before { transition: none; } }
+  @media (max-width:767px) {
+    .nav__join { display: none; }
+    .nav__join-m { display: flex !important; align-self: stretch; justify-content: center; margin-top: auto; padding: 16px 20px !important; background: var(--c-btn); color: var(--c-on-btn) !important; font-size: var(--px-16) !important; white-space: nowrap; }
+    .nav__brand-text { margin-left: 0; }
+  }
+
+  @media (prefers-reduced-motion:reduce) {
+    .badge__cursor { animation: none; }
+  }
+
+  /* ---------- Modern CSS, progressive enhancement (owner request 2026-11-09). Every rule degrades cleanly. ---------- */
+  /* Reading text never ends a paragraph on a lone word. */
+  p, li, .mcard__line, .pcard__sum, .gcard__sum { text-wrap: pretty; }
+  /* FAQ accordion animates its height natively (::details-content + interpolate-size); older browsers open instantly. */
+  @supports (interpolate-size: allow-keywords) {
+    @media (prefers-reduced-motion: no-preference) {
+      .mfaq__item { interpolate-size: allow-keywords; }
+      .mfaq__item::details-content { height: 0; overflow: clip; transition: height .35s var(--ease-out), content-visibility .35s allow-discrete; }
+      .mfaq__item[open]::details-content { height: auto; }
+    }
+  }
+  /* Cards in the NEW Greystrom sections rise in as they scroll into view (scroll-driven, no JS).
+     The rebuild's own sections keep their GSAP motion untouched. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .projects__grid > li, .posts__grid > li, .guides__list > li, .mfeat__item, .step {
+        animation: gs-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%;
+      }
+    }
+  }
+  @keyframes gs-rise { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
+}

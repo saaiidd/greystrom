@@ -1,0 +1,45 @@
+---
+// /guides (spec 6.6): guides grouped by mod.
+import { getCollection } from "astro:content";
+import Page from "../../layouts/Page.astro";
+import { guidesPage as g } from "../../data/pages";
+import { mods } from "../../data/mods";
+import { pageTitle } from "../../lib/seo";
+import PixelIcon from "../../components/ui/PixelIcon.astro";
+import "../../styles/sections/pages.css";
+const all = await getCollection("guides");
+const groups = mods.map((m) => ({ mod: m, guides: all.filter((x) => x.id.startsWith(`${m.slug}/`)).sort((a, b) => a.data.order - b.data.order) })).filter((x) => x.guides.length);
+---
+<Page title={pageTitle(g.seoTitle)} description={g.seoDescription} page="guides">
+  <section class="phead">
+    <div class="sect__wrap">
+      <div class="tag px">{g.eyebrow}</div>
+      <h1 class="phead__title px" data-decode>{g.heading}</h1>
+    </div>
+  </section>
+  <section class="guides">
+    <div class="sect__wrap">
+      {groups.map(({ mod, guides }) => (
+        <div class="guides__group">
+          <h2 class="guides__mod px" data-decode>{mod.name}</h2>
+          <ul class="guides__list" role="list">
+            {guides.map((x) => (
+              <li><a class="gcard" href={`/guides/${x.id}/`}>
+                <PixelIcon name="doc" class="gcard__icon" />
+                <span class="gcard__title px">{x.data.title}</span>
+                <span class="gcard__sum">{x.data.summary}</span>
+                <span class="gcard__go px" aria-hidden="true">Read →</span>
+              </a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+</Page>
+
+<script>
+  import { boot } from "../../scripts/entries/common";
+  import { initInner } from "../../scripts/entries/inner";
+  boot([initInner]);
+</script>

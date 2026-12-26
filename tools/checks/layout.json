@@ -1,0 +1,17 @@
+{
+  "pages": [
+    { "name": "home", "ref": "http://127.0.0.1:4321/", "ours": "http://127.0.0.1:4600/" },
+    { "name": "about", "ref": "http://127.0.0.1:4321/about/", "ours": "http://127.0.0.1:4600/about/" },
+    { "name": "mod", "ref": "http://127.0.0.1:4321/kiln/", "ours": "http://127.0.0.1:4600/mods/next-gen-traffic/" },
+    { "name": "privacy", "ref": "http://127.0.0.1:4321/privacy/", "ours": "http://127.0.0.1:4600/privacy/" }
+  ],
+  "parts": [
+    { "name": "header", "ref": ".nav__body", "ours": ".nav__body" },
+    { "name": "menu", "ref": ".nav__menu", "ours": ".nav__menu", "edges": "tb" },
+    { "name": "logo", "ref": ".nav__brand", "ours": ".nav__brand", "within": "header", "edges": "lt" },
+    { "name": "footer", "ref": ".footer__bottom", "ours": ".footer__bottom", "edges": "lr" }
+  ],
+  "open": [{ "name": "burger", "ref": "[data-burger]", "ours": "[data-burger]" }],
+  "rebuildSettle": 2500,
+  "referenceSettle": 2500
+}

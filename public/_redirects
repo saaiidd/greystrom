@@ -1,0 +1,4 @@
+# Cloudflare Pages. One mod on the site (owner 2026-12-26), so the mods overview forwards to it.
+# Remove both lines when a second mod is added to src/data/mods.ts.
+/mods /mods/next-gen-traffic/ 302
+/mods/ /mods/next-gen-traffic/ 302

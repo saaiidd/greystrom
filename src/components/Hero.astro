@@ -1,0 +1,46 @@
+---
+// Home hero (spec 6.1): a media slot (screenshot slideshow now, a looping video later) under the rebuild's
+// mod table and giant wordmark. No sales button here.
+import { modBySlug } from "../data/mods";
+import { home } from "../data/pages";
+import Pending from "./ui/Pending.astro";
+import { variantSet, COVER_FULL_SIZES } from "../lib/media";
+const { hero } = home;
+const slides = hero.kind === "slides" ? hero.slides : [];
+const sizes = COVER_FULL_SIZES; // Q10: cover-cropped, so wider than the screen on tall phones (src/lib/media.ts)
+---
+<section id="hero" class="hero">
+  <div class="hero__media" data-hide-content data-hero-media={hero.kind} data-slide-ms={hero.slideMs}>
+    {hero.kind === "video" && hero.video ? (
+      <video class="hero__video" muted loop autoplay playsinline poster={hero.video.poster.src} preload="metadata" aria-hidden="true"><source src={hero.video.src} type="video/mp4" /></video>
+    ) : slides.length ? (
+      <div class="slides" data-slides>
+        {slides.map((s, i) => {
+          const m = s.mod ? modBySlug(s.mod) : undefined;
+          const set = variantSet(s.image);
+          return (
+            <figure class:list={["slide", { "is-on": i === 0 }]} data-slide>
+              <picture>
+                {set && <source type="image/avif" srcset={set.avif} sizes={sizes} />}
+                {set && <source type="image/webp" srcset={set.webp} sizes={sizes} />}
+                <img class="slide__img" style={s.image.focus ? `object-position:${s.image.focus}` : undefined} src={s.image.src} alt={s.image.alt} width={s.image.width} height={s.image.height}
+                  loading={i === 0 ? "eager" : "lazy"} fetchpriority={i === 0 ? "high" : undefined} decoding={i === 0 ? "sync" : "async"} data-pf-hero={i === 0 ? "" : undefined} />
+              </picture>
+              {m && <figcaption class="slide__cap"><a href={`/mods/${m.slug}/`} class="px">{m.name}</a></figcaption>}
+            </figure>
+          );
+        })}
+      </div>
+    ) : (
+      <Pending what="Hero screenshots (5–7, 16:9, ≥2560×1440)" class="hero__pending" />
+    )}
+    <div class="hero__shade" aria-hidden="true"></div>
+  </div>
+  <div class="hero__container">
+    <div class="hero__body">
+      {/* Owner 2026-11-12: the status / mod-name table that sat over the hero is removed; the mods are listed in the
+          Projects section and the Mods menu. */}
+      <h1 class="hero__line px" data-scramble-in>{home.brandLine}</h1>
+    </div>
+  </div>
+</section>

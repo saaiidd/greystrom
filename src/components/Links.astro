@@ -1,0 +1,20 @@
+---
+// Home download band (spec 6.1 step 7) on the rebuild's Links CRT wall: one big row, one line, one Download button.
+import { home } from "../data/pages";
+import { downloadLink } from "../data/nav";
+---
+<section id="download" class="links" data-links>
+  <div class="links__body">
+    <div class="links__back" aria-hidden="true"></div>
+    <div class="crt" aria-hidden="true"><div class="crt__lines"></div></div>
+    <div class="links__wall" data-links-wall>
+      <div class="links__row is-active" data-cursor-hit data-links-row>
+        <a href={downloadLink.href} rel="noopener" target="_blank" class="links__text"><span class="links__label">{home.download.row}</span></a>
+      </div>
+    </div>
+    <div class="links__bottom">
+      <div class="links__caption"><p data-links-typed>{home.download.caption}</p></div>
+      <a class="btn btn--solid links__btn" href={downloadLink.href} rel="noopener" target="_blank" data-glitch><span>{downloadLink.label}</span><span class="btn__arrow" aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>

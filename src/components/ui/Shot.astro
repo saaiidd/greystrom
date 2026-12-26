@@ -1,0 +1,12 @@
+---
+// A decorative owner screenshot for the Home statement grid: AVIF/WebP via srcset, alt="" (the beats are the text).
+// The <picture> is display:contents (art.css), so the <img> keeps the .art__video cover layout.
+import type { Img } from "../../data/types";
+import { COVER_FULL_SIZES } from "../../lib/media";
+const { img, set } = Astro.props as { img: Img; set?: { avif: string; webp: string } };
+---
+<picture>
+  {set && <source type="image/avif" srcset={set.avif} sizes={COVER_FULL_SIZES} />}
+  {set && <source type="image/webp" srcset={set.webp} sizes={COVER_FULL_SIZES} />}
+  <img class="art__video" src={img.src} alt="" width={img.width} height={img.height} loading="lazy" decoding="async" style={img.focus ? `object-position:${img.focus}` : undefined} />
+</picture>
