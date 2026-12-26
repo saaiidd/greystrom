@@ -23,7 +23,7 @@ The name comes from the Watch Dogs games.
 ## What this means for you
 
 - **Next Gen Traffic** is now **Greystrom Next Gen Traffic**. Nothing changes in the mod itself.
-- **[The download](/mods/next-gen-traffic/#download)** is free and is linked on this website. The zip still says Ikigai for now.
+- **[The download](/mods/next-gen-traffic/#download)** is free and is linked on this website.
 - **The mod files** still carry the Ikigai name for now. That will change in a future update, and the installer will handle it.
 
 ## What's next

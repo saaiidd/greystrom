@@ -13,20 +13,20 @@ updated: 2026-12-26
 
 The installer does most of the work: it checks your game, backs up everything it replaces and can undo an interrupted install. Installing takes about 8–10 minutes, plus about 2 minutes with NaturalVision Enhanced.
 
-> The mod's files still use its former name, Ikigai. The installer is `IkigaiNextGenTraffic.exe`, and it keeps its data in an `IkigaiEnhanced` folder. That's expected.
+> Some of the mod's own files still use its former name, Ikigai, and the installer keeps its data in an `IkigaiEnhanced` folder in your GTA V folder. That's expected.
 
 ## Step 1: Before you start
 
 1. **[Download the mod](/mods/next-gen-traffic/#download)** from Google Drive (one 3.2 GB zip). Google says it's too large to scan for viruses: click **Download anyway**.
 2. **Close GTA V and the Rockstar Games Launcher.**
 3. **Extract the whole download** to a folder, for example your Desktop. Don't run the installer from inside the zip.
-4. Keep the **`data`** folder next to **`IkigaiNextGenTraffic.exe`**. The installer needs both.
+4. Keep the **`data`** folder next to **`GreystromNextGenTraffic.exe`**. The installer needs both.
 
 > **Using NaturalVision Enhanced?** Make sure it's **Next-Gen Graphics Update #3**. Install NVE first, following its own guide, then run our installer. It sets up both together.
 
 ## Step 2: Start the installer
 
-1. Double-click **`IkigaiNextGenTraffic.exe`**.
+1. Double-click **`GreystromNextGenTraffic.exe`**.
 2. If Windows shows **"Windows protected your PC"**, click **More info**, then **Run anyway**. The installer isn't code-signed yet.
 3. The installer finds GTA V Enhanced by itself (Steam, Epic Games Store or Rockstar Games Launcher). If it can't, click **Browse…** and pick your GTA V folder, the one with `GTA5_Enhanced.exe`.
 
