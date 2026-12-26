@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      report_all:
+        description: Report every page to the search engines, not only changed ones
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -18,6 +23,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      urls: ${{ steps.changed.outputs.urls }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -31,6 +38,11 @@ jobs:
       # On <user>.github.io/<repo>/ every "/..." link needs the repo name in front. With a custom domain the base path
       # is empty and this step changes nothing.
       - run: node tools/base-path.mjs dist "${{ steps.pages.outputs.base_path }}"
+      # Lists the pages this publish changes, while the old version is still online. Never stops a publish.
+      - id: changed
+        if: steps.pages.outputs.base_path == ''
+        continue-on-error: true
+        run: node tools/indexnow.mjs changed dist ${{ inputs.report_all && '--all' || '' }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
@@ -44,3 +56,20 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # Tells Bing and the other IndexNow search engines about those pages, once they are online.
+  notify:
+    needs: [build, deploy]
+    if: needs.build.outputs.urls != ''
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node tools/indexnow.mjs send $URLS
+        env:
+          URLS: ${{ needs.build.outputs.urls }}

@@ -30,6 +30,8 @@ The site opens at http://localhost:4331. `npm run build` writes the finished sit
 ## Publishing
 
 Every push to `main` builds the site and publishes it to GitHub Pages (`.github/workflows/deploy.yml`).
+After that it reports the added, changed and removed pages to Bing and other search engines through
+[IndexNow](https://www.indexnow.org) (`tools/indexnow.mjs`). The key is the `.txt` file in `public/`; keep it there.
 
 For a custom domain: set it in the repository's Pages settings, then put the same address in `siteUrl` in
 `src/data/site.ts`. That turns on canonical links, share images and the sitemap.
